@@ -19,5 +19,6 @@
 - [Builds, Lockfiles & Tool Packs](Builds-and-Tool-Packs)
 - [Threat Model & Isolation Testing](Threat-Model-and-Testing)
 
-### Maintenance
+### Maintenance & Planning
 - [Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)
+- [Roadmap & Ideas](Roadmap)

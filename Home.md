@@ -54,5 +54,6 @@ ezbx shell pi
 - **[Builds, Lockfiles & Tool Packs](Builds-and-Tool-Packs)** — Content-addressed images, `ezbx.lock`, `images.json`, pinned packages, and `pack:coding` / `pack:web` / `pack:media`.
 - **[Threat Model & Isolation Testing](Threat-Model-and-Testing)** — What ezbx defends against, residual risks, and recorded test results.
 
-### Maintenance
+### Maintenance & Planning
 - **[Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)** — `ezbx admin shell`, `ezbx reset` backups, `ezbx destroy`, `ezbx doctor`, and common fixes.
+- **[Roadmap & Ideas](Roadmap)** — Candidate themes for `v0.4.0`, longer-term ideas, and `v1.0.0` goals.
