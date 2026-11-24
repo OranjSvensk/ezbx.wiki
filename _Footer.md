@@ -1,0 +1,1 @@
+`ezbx v0.3.0` · [Main Repository](https://github.com/OranjSvensk/ezbx) · [Example Config](https://github.com/OranjSvensk/ezbx/blob/main/ezbx.toml.example) · [Security Policy](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md)

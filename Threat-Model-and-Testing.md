@@ -1,0 +1,54 @@
+# Threat Model & Isolation Testing
+
+`ezbx` reduces risk when running AI agents locally—it does **not** eliminate all risk. This page summarizes what `ezbx v0.3.0` protects, what remains your responsibility, and what was verified live on Windows 11 with Docker Desktop.
+
+> **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
+
+---
+
+## What Is Protected
+
+| Asset | How It Is Protected |
+|---|---|
+| **Host files outside `/workspace`** | Not mounted. Read-only folders at `/readonly/<name>` cannot be modified. |
+| **Host secrets (`.ssh`, `.env`, keys, browser profiles)** | Never mounted into the box. In read-only folders, hidden by name using `/dev/null` and read-only `tmpfs` overlays. |
+| **Model server API key** | Stored in `state/<box>/engine-key` only while the box runs; mounted read-only into the **gateway only**. |
+| **Gateway admin token** | Stored in `state/<box>/admin-token`; mounted read-only into the **gateway only**; admin API listens on the gateway's own loopback. |
+| **Local network & host services** | Blocked by network topology (`inside` uses `--internal` + `gateway_mode_ipv4=isolated`) and blocked in the egress proxy in **every** mode (`off`, `allow`, `on`), including `169.254.169.254` and DNS rebinding. |
+| **Undo history (snapshots)** | Stored in `state/<box>/snapshots/` on the host, never mounted into the box. |
+| **System resources** | Enforced memory, optional CPU, and `pids = 512` limits on the box container. |
+
+---
+
+## Residual Risks (What Remains)
+
+| Risk | Why It Remains | Good Habit |
+|---|---|---|
+| **Code in `/workspace` runs on your PC later** | The agent can write git hooks, `.vscode/tasks.json`, `package.json` scripts, or malicious code into `/workspace`, which run with your full host rights if you open or build them outside the box. | Run `ezbx review --diff` before opening or running agent changes on your host; inspect `.git/hooks` and config files; build and test inside the box. |
+| **Data exfiltration when internet is enabled** | With `network = "allow"` or `"on"`, the agent can send anything it can read (`/workspace`, `/home/agent`, `/readonly/...`) to allowed hosts (including code hosts and package registries). HTTPS isn't decrypted. | Keep secrets out of mounted folders, use `network = "off"` whenever possible, and approve hosts narrowly. |
+| **Read-only masking is by filename** | Secrets inside ordinary files (or added on the host mid-session) can be read unless caught by content warnings or before the next `ezbx shell`. | Keep secrets out of shared folders and pay attention to content warnings. |
+| **Container escape** | Containers share the Docker Desktop Linux VM kernel. | Keep Docker Desktop updated and run `ezbx doctor` after upgrades. |
+| **Malicious pinned harness version** | Lockfiles stop silent changes, not a bad package that was already pinned. | Review `ezbx.lock` updates; the box contains the harness like a misled agent. |
+| **Engine's `/v1` API** | The agent can call any `/v1/...` endpoint your server exposes or keep the GPU busy. | Use a model server whose `/v1` surface has nothing sensitive. |
+| **Unsigned release archives** | Checksums verify integrity against `checksums.txt`, not publisher signature. | Use `go install` or build from a trusted checkout if you need source verification. |
+
+### Out of Scope
+- Malware or another user already running under your Windows account (anyone running as you can control Docker and read the state folder).
+- Attacks against your inference engine through model weights/files you load.
+- Multi-user/shared machines (`ezbx` is designed for a single-user workstation).
+- Linux and macOS hosts (the codebase avoids Windows-only assumptions, but live measurements are Windows 11 + Docker Desktop only so far).
+
+---
+
+## Summary of Live Verification & Isolation Tests
+
+Full test logs live in [docs/isolation-test.md](https://github.com/OranjSvensk/ezbx/blob/main/docs/isolation-test.md). Key verified results on Windows 11 + Docker Desktop (Engine 29.9.3):
+
+- **Network isolation (`isoprobe`):** Confirmed that plain `--internal` left Docker Desktop's VM RPC portmapper reachable on the bridge IP, and adding `gateway_mode_ipv4=isolated` eliminated it completely—leaving **only** gateway ports `:8000` and `:3128` reachable.
+- **Egress proxy & admin API:** Confirmed `:8099` admin port unreachable directly or via proxy (`127.0.0.1`, `localhost`, `[::ffff:127.0.0.1]`, `0.0.0.0`); confirmed `off`, `allow`, `on`, DNS-rebinding (`localtest.me`, `nip.io`), port blocking (`22`, `8080`), and instant tunnel termination (`network_tightened`).
+- **All 7 harnesses end-to-end:** Built in one shared image (`4.28 GB` with no extra tool packs) with install scripts disabled and Hermes's 61 wheels hash-verified. All 7 (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`) successfully read `note.txt` in `/workspace` and wrote `answer-<harness>.txt` using a real local reasoning model on `network = "off"`—including `/v1/responses` (Codex) and `/v1/messages` (Claude Code) translation.
+- **Read-only folders & masks:** Verified `/dev/null` file masks and `tmpfs` (`readonly`, `0555`) folder masks against both `agent` and capability-less root (`umount`, `remount`, overwrite, delete all refused), Windows junctions left unreachable, new secret files caught by `ezbx shell` and `ezbx doctor`, and content warnings firing without printing the secret value.
+- **Snapshots, `reset`, `destroy`, and `key_env`:** Verified workspace rewind (including nested `.git` commits), home backup/restore verification, and `engine-key` absent from `docker inspect` and `gateway.log`.
+- **Automated mutation checks:** Security checks across gateway, engine key, read-only masks, snapshots, and `ezbx doctor` (26 simulated faults) are verified in Go tests.
+
+To report a security issue, see [SECURITY.md](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md).
