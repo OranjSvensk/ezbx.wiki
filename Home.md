@@ -2,7 +2,7 @@
 
 **ezbx** runs AI coding and assistant tools inside an isolated Docker **container** (a lightweight, sealed-off Linux environment), while your AI model server keeps running on your own computer with full access to your GPU.
 
-> **Current status (`v0.3.0`):** Built and verified end to end on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). All seven AI harnesses, read-only folders with secret masking, starter profiles, and OpenAI / LM Studio / Anthropic API kinds are working and tested. Linux, macOS, and cloud API key routes are planned next.
+> **Current status (`v0.3.1`):** Built and verified end to end on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). All seven AI harnesses, read-only folders with secret masking, starter profiles, and OpenAI / LM Studio / Anthropic API kinds are working and tested. Linux, macOS, and cloud API key routes are planned next.
 
 ---
 
@@ -38,7 +38,7 @@ ezbx shell pi
 
 ### Start Here
 - **[Getting Started](Getting-Started)** — Prerequisites, installation options, first-time setup with `ezbx init`, and daily workflow.
-- **[Starter Profiles](Starter-Profiles)** — Ready-made setups (`offline`, `python-ml`, `research`, `web-dev`) for common workflows.
+- **[Starter Profiles](Starter-Profiles)** — Ready-made setups (`offline`, `open`, `python-ml`, `research`, `web-dev`) for common workflows.
 
 ### Using ezbx
 - **[Configuration (`ezbx.toml`)](Configuration)** — File locations per OS, every config section, strict validation, and example settings.

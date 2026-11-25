@@ -2,7 +2,7 @@
 
 This guide walks you through installing `ezbx`, setting up your first sandboxed box with `ezbx init`, running an AI harness inside it, undoing workspace changes, and keeping everything healthy.
 
-> **Platform scope:** `ezbx v0.3.0` is built and verified on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). Linux and macOS support is planned next.
+> **Platform scope:** `ezbx v0.3.1` is built and verified on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). Linux and macOS support is planned next.
 
 ---
 
@@ -39,7 +39,7 @@ winget install OranjSvensk.ezbx
 
 ### Go `install` or Source Build (Go 1.27+)
 ```text
-go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.3.0
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.3.1
 ```
 Or from a local clone:
 ```text
@@ -75,7 +75,7 @@ Want to start from a ready-made setup like `web-dev` or `python-ml`? See [Starte
 1. **Model server:** Scans common local ports (`1234`, `8080`, `9931`, `11434`) on your loopback address (`127.0.0.1`, meaning "this computer only") and lists servers by the API they speak.
    - If your server uses another port, pass `--url http://127.0.0.1:PORT`.
    - If your server requires an API key, pass `--key-env ENV_VAR_NAME` (only the environment variable *name* is saved, never the key itself).
-2. **Starter profile (new configs only):** Picks `offline` by default (`[1]`), or `python-ml`, `research`, or `web-dev`.
+2. **Starter profile (new configs only):** Picks `offline` by default (`[1]`), or `open`, `python-ml`, `research`, or `web-dev`.
 3. **Reasoning models:** Model servers don't reliably report whether a model "thinks" step-by-step before answering. `init` asks per model (`Is <model> a reasoning model?`) so it can leave enough output token budget (`max_tokens = 8192` by default) and prevent answers from being cut off mid-thought.
 4. **Harnesses:** Choose one or more AI agent tools (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`). Only the harnesses you pick are built into your box image, keeping image size down (Pi + `pack:coding` is ~726 MB; all 7 harnesses with no extra packs is ~4.28 GB).
 5. **Tools & tool packs:** Built into the image at build time because the agent has no root rights inside the box to install OS packages. Defaults to `pack:coding` (`curl`, `jq`, `less`, `make`, `python3`, `unzip`).

@@ -21,7 +21,7 @@ ezbx init [flags]
 | `--yes` | Accept defaults without prompting |
 | `--no-start` | Write `ezbx.toml`, but don't build images or start the box |
 | `--config FILE` | Config file to read (if present) and write |
-| `--profile NAME` | Starter profile (`offline`, `python-ml`, `research`, `web-dev`) |
+| `--profile NAME` | Starter profile (`offline`, `open`, `python-ml`, `research`, `web-dev`) |
 | `--list-profiles` | Print available starter profiles and exit |
 | `--url ADDRESS` | Model server URL (e.g. `http://127.0.0.1:1234`) |
 | `--api KIND` | API kind: `auto`, `openai`, `lmstudio`, or `anthropic` |

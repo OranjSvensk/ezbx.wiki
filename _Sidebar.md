@@ -1,4 +1,4 @@
-**ezbx Wiki (`v0.3.0`)**
+**ezbx Wiki (`v0.3.1`)**
 
 ### Start Here
 - [Home](Home)

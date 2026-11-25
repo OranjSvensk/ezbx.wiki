@@ -17,11 +17,13 @@ Each profile lives as a plain JSON data file in `catalog/profiles/<id>.json`.
 | ID | Name | Harnesses | Tools | Network | Allowed Hosts |
 |---|---|---|---|---|---|
 | `offline` | Offline coding | `pi` | `pack:coding` | `off` | *(none)* |
+| `open` | Open workspace | `pi` | `pack:coding`, `pack:web`, `pack:media` | `on` | *(all public hosts; LAN/host still blocked)* |
 | `python-ml` | Python and ML | `pi` | `pack:coding` | `allow` | `files.pythonhosted.org`, `github.com`, `huggingface.co`, `pypi.org` |
 | `research` | Research | `pi` | `pack:coding`, `pack:web` | `allow` | `arxiv.org`, `en.wikipedia.org`, `github.com`, `raw.githubusercontent.com` |
 | `web-dev` | Web development | `pi` | `pack:coding`, `pack:web` | `allow` | `api.github.com`, `github.com`, `raw.githubusercontent.com`, `registry.npmjs.org` |
 
 ### Things to know about specific profiles
+- **`open`:** Builds all three verified tool packs (`pack:coding`, `pack:web`, `pack:media`) and sets `network = "on"` for full public internet access while keeping the box non-root and isolated from your LAN, host loopback services, and files outside `/workspace`.
 - **`research` and `web-dev`:** Both include `pack:web`, which adds headless Chromium (several hundred MB; see [Builds, Lockfiles & Tool Packs](Builds-and-Tool-Packs)). If you want a smaller `research` box, override tools during setup with `--tools pack:coding`.
 - **`python-ml`:** `python3` in `pack:coding` is Debian's Python 3 without `pip` or `venv` built in yet, though the profile sets the PyPI, Hugging Face, and GitHub network allowlist alongside everyday coding tools.
 

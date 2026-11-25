@@ -1,6 +1,6 @@
 # Threat Model & Isolation Testing
 
-`ezbx` reduces risk when running AI agents locally—it does **not** eliminate all risk. This page summarizes what `ezbx v0.3.0` protects, what remains your responsibility, and what was verified live on Windows 11 with Docker Desktop.
+`ezbx` reduces risk when running AI agents locally—it does **not** eliminate all risk. This page summarizes what `ezbx v0.3.1` protects, what remains your responsibility, and what was verified live on Windows 11 with Docker Desktop.
 
 > **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
 

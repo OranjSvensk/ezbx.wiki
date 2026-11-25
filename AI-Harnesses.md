@@ -4,7 +4,7 @@ In `ezbx`, a **harness** is an AI coding CLI or assistant tool that runs inside 
 
 ---
 
-## Supported Harnesses (`v0.3.0`)
+## Supported Harnesses (`v0.3.1`)
 
 | ID | Name | Kind | Pinned Version | Required Tools | Autonomy Flag (Inside Box) |
 |---|---|---|---|---|---|
