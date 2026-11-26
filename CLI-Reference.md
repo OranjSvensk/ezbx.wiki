@@ -2,7 +2,7 @@
 
 Every `ezbx` command runs on your host computer (except `gateway serve`, `gateway admin`, and `gateway health`, which also run inside the gateway container).
 
-Most box commands accept `--config FILE` (defaults to `EZBX_CONFIG`, then your OS config folder's `ezbx.toml`) and `--box NAME` (defaults to the box in `ezbx.toml`, else `main`).
+Most box commands accept `--config FILE` (defaults to `EZBX_CONFIG`, then your OS config folder's `ezbx.toml`) and `--box NAME` (defaults to the single box in `ezbx.toml`, else `main`; **required** when `ezbx.toml` has several boxes).
 
 ---
 
@@ -20,6 +20,7 @@ ezbx init [flags]
 | `--plan` | Show what `init` would do without prompting or changing anything |
 | `--yes` | Accept defaults without prompting |
 | `--no-start` | Write `ezbx.toml`, but don't build images or start the box |
+| `--box NAME` | Box name to create or update (default `main`, or the existing single box) |
 | `--config FILE` | Config file to read (if present) and write |
 | `--profile NAME` | Starter profile (`offline`, `open`, `python-ml`, `research`, `web-dev`) |
 | `--list-profiles` | Print available starter profiles and exit |
@@ -32,16 +33,17 @@ ezbx init [flags]
 | `--tools LIST` | Comma-separated packs/tools (`pack:coding,ffmpeg`) or `none` |
 | `--workspace PATH` | Host folder to mount read-write at `/workspace` |
 | `--readonly PATH` | Read-only folder to mount at `/readonly/<name>` (repeatable; `--readonly none` clears) |
-| `--network MODE` | `off`, `allow`, or `on` |
+| `--network MODE` | `airgap`, `off`, `allow`, or `on` |
 | `--memory SIZE` | Memory limit (e.g. `8g`) |
 
 ### `ezbx build`
 Builds the gateway and box Docker images from the files embedded inside the `ezbx` binary, tagged by a SHA-256 hash of their inputs.
 
 ```text
-ezbx build [--config FILE] [--prune [--yes]]
+ezbx build [--box NAME] [--config FILE] [--prune [--yes]]
 ```
-- `--prune`: Remove older `ezbx` images after asking (always keeps current images and the ones they replaced).
+- Without `--box`, builds images for all boxes in `ezbx.toml`; with `--box`, builds only that box's image (plus the gateway).
+- `--prune`: Remove older `ezbx` images after asking (always keeps every box's current images and the ones they replaced).
 - `--yes`: Skip confirmation prompt when pruning.
 
 ---
@@ -49,17 +51,17 @@ ezbx build [--config FILE] [--prune [--yes]]
 ## Daily Use
 
 ### `ezbx up` / `ezbx down`
-Start or remove the box's containers (`ezbx-<box>-gateway`, `ezbx-<box>-box`) and networks (`ezbx-<box>-inside`, `ezbx-<box>-outside`).
+Start or remove a box's containers (`ezbx-<box>-gateway`, `ezbx-<box>-box`) and networks (`ezbx-<box>-inside`, `ezbx-<box>-outside`).
 
 ```text
-ezbx up [--config FILE] [--no-doctor]
+ezbx up [--box NAME] [--config FILE] [--no-doctor]
 ezbx down [--box NAME] [--config FILE]
 ```
 - `up` refreshes harness configs from the model server's current model list, mounts any read-only folders with secret masks, and runs `ezbx doctor` (unless `--no-doctor` is passed).
 - `down` removes containers, networks, and temporary host files (`engine-key`, `masks.json`), while keeping `/workspace`, the agent home volume, snapshots, approved hosts, and images.
 
 ### `ezbx shell`
-Opens a terminal or launches a harness inside `/workspace` as the unprivileged `agent` user. Takes an automatic workspace snapshot first.
+Opens an interactive terminal or launches a harness inside `/workspace` as the unprivileged `agent` user. Takes an automatic workspace snapshot first.
 
 ```text
 ezbx shell [HARNESS] [--box NAME] [--config FILE] [--no-snapshot] [-- HARNESS_ARGS...]
@@ -67,6 +69,46 @@ ezbx shell [HARNESS] [--box NAME] [--config FILE] [--no-snapshot] [-- HARNESS_AR
 - Omit `HARNESS` for an interactive `bash` shell.
 - Pass `--no-snapshot` to skip the pre-session snapshot (for example, if the snapshot store is locked).
 - Put harness-specific flags after `--` (e.g. `ezbx shell claude -- --dangerously-skip-permissions`).
+
+### `ezbx exec`
+*(New in `v0.4.0`)* Runs a single command inside a running box as the unprivileged `agent` user, without a terminal. Useful for scripts and orchestration tools.
+
+```text
+ezbx exec [--box NAME] [--config FILE] [--cwd DIR] [--timeout 10m] [--env NAME=VALUE]... [--snapshot] [--json] -- COMMAND [ARGS...]
+```
+- `--cwd DIR`: Working directory inside the box (defaults to `/workspace`).
+- `--timeout DURATION`: Stops the command inside the box (`timeout` with a 5-second kill grace).
+- `--env NAME=VALUE`: Passes plain environment variables (refuses proxy variables, `HOME`, `PATH`, `USER`, and secret-looking names containing `KEY`, `TOKEN`, `SECRET`, or `PASSWORD`).
+- `--snapshot`: Takes a workspace snapshot first (off by default in `exec`).
+- Runs the same pre-session read-only secret-file check as `ezbx shell`. See [Runtime Contract (`--json`)](Runtime-Contract) for `--json` output details.
+
+### `ezbx harness`
+*(New in `v0.4.0`)* Lists verified harnesses or adds/removes harnesses for a box in `ezbx.toml`.
+
+```text
+ezbx harness list [--box NAME] [--config FILE] [--json]
+ezbx harness add ID... [--box NAME] [--config FILE]
+ezbx harness remove ID... [--box NAME] [--config FILE]
+```
+- Refuses to remove the last harness from a box.
+- Changes take effect after running `ezbx build`, `ezbx down`, and `ezbx up`.
+
+---
+
+## Runtime Contract & Automation
+
+*(New in `v0.4.0`)* Non-interactive commands with `--json` output and machine-readable error codes for external programs. See [Runtime Contract (`--json`)](Runtime-Contract) for full schemas and error codes.
+
+```text
+ezbx version [--json]
+ezbx status [--box NAME] [--config FILE] [--json]
+ezbx create --box NAME --workspace FOLDER [--network MODE] [--allow HOST]... [--readonly FOLDER]... [--harness LIST] [--tools LIST] [--profile NAME] [--memory 8g] [--url ADDRESS] [--api KIND] [--key-env NAME] [--config FILE] [--json]
+ezbx start [--box NAME] [--config FILE] [--doctor] [--json]
+ezbx stop [--box NAME] [--config FILE] [--json]
+```
+- `ezbx create`: Adds a `[box.NAME]` section to `ezbx.toml` without prompting (keeps `.previous` backup) and creates the workspace folder; builds and starts nothing.
+- `ezbx start` / `ezbx stop`: Same lifecycle as `ezbx up --no-doctor` (pass `--doctor` to run checks) and `ezbx down`, with `--json` status output.
+- `ezbx status`: Read-only check reporting `missing`, `stopped`, `running`, or `unhealthy`, plus network mode and image status.
 
 ---
 
@@ -97,12 +139,12 @@ ezbx rewind [ID] [--yes] [--box NAME] [--config FILE]
 ## Network & Model Servers
 
 ### `ezbx net`
-Inspect or change outbound internet rules for a running box.
+Inspect or change outbound internet and model-route rules for a running box.
 ```text
-ezbx net [--box NAME] [--config FILE]                 # Show mode, allowlist, and blocked log entries
-ezbx net off|allow|on [--box NAME] [--config FILE]    # Switch mode until next ezbx up
-ezbx net allow HOST... [--box NAME] [--config FILE]   # Approve and persist host(s)
-ezbx net remove HOST... [--box NAME] [--config FILE]  # Remove persisted host(s)
+ezbx net [--box NAME] [--config FILE]                      # Show mode, allowlist, and blocked log entries
+ezbx net airgap|off|allow|on [--box NAME] [--config FILE]  # Switch mode until next ezbx up
+ezbx net allow HOST... [--box NAME] [--config FILE]        # Approve and persist host(s)
+ezbx net remove HOST... [--box NAME] [--config FILE]       # Remove persisted host(s)
 ```
 
 ### `ezbx engine detect`
@@ -136,10 +178,12 @@ ezbx reset --list [--box NAME] [--config FILE]
 ```
 
 ### `ezbx destroy`
-Removes all `ezbx` resources for a box: containers, networks, home volume, state folder (including snapshots and backups), and unused `ezbx` images. **Never touches `/workspace`.** Prompts you to type the box name unless `--yes` is passed.
+Removes all `ezbx` resources for a box: containers, networks, home volume, state folder (including snapshots and backups), and images that only this box uses. **Never touches `/workspace`.** Prompts you to type the box name unless `--yes` is passed.
 ```text
-ezbx destroy [--box NAME] [--config FILE] [--remove-config] [--yes]
+ezbx destroy [--box NAME] [--config FILE] [--remove-config] [--images] [--yes] [--json]
 ```
+- `--remove-config`: Removes only that box's section from `ezbx.toml` (or deletes the file if it was the only box).
+- `--images`: Also removes every unused `ezbx` image and `images.json`.
 
 ### `ezbx doctor`
 Checks Docker version, model server availability, network isolation, gateway & box security flags, read-only masks, workspace permissions, and runs an end-to-end test inside a throwaway isolated container.
@@ -159,9 +203,6 @@ ezbx harness render ID --out FOLDER [--url ADDRESS] [--gateway-url URL] [--defau
 
 ### `ezbx gateway`
 Used inside the gateway container (or manually on the host for testing):
-- `ezbx gateway serve`: Starts the model route, egress proxy, and loopback admin API.
-- `ezbx gateway admin`: Calls the loopback admin API (`status`, `ready`, `engine UPSTREAM [KIND]`, `network off|allow|on [HOST]...`, `allow HOST`).
+- `ezbx gateway serve`: Starts the model route, egress proxy, and loopback admin API (`--default-model` turns on the `default` alias).
+- `ezbx gateway admin`: Calls the loopback admin API (`status`, `ready`, `engine UPSTREAM [KIND] [DEFAULT_MODEL]`, `network airgap|off|allow|on [HOST]...`, `allow HOST`).
 - `ezbx gateway health`: Exits `0` if `/healthz` responds (Docker healthcheck).
-
-### `ezbx version`
-Prints the `ezbx` version, OS, and CPU architecture (`ezbx --version` / `-v`).

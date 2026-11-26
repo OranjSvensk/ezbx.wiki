@@ -1,4 +1,4 @@
-**ezbx Wiki (`v0.3.1`)**
+**ezbx Wiki (`v0.4.0`)**
 
 ### Start Here
 - [Home](Home)
@@ -8,6 +8,7 @@
 ### Using ezbx
 - [Configuration (`ezbx.toml`)](Configuration)
 - [CLI Command Reference](CLI-Reference)
+- [Runtime Contract (`--json`)](Runtime-Contract)
 - [AI Harnesses](AI-Harnesses)
 - [Model Servers & API Kinds](Model-Servers)
 

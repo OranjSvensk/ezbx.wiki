@@ -42,8 +42,8 @@ It exposes three listeners:
 
 | Listener | Address | Reachable From | Purpose |
 |---|---|---|---|
-| **Model route** | `:8000` | Box (`http://gateway:8000/v1`) | Forwards and translates model API requests to your host server. |
-| **Egress proxy** | `:3128` | Box (`http://gateway:3128`) | HTTP/HTTPS forward proxy governed by `off` / `allow` / `on`. |
+| **Model route** | `:8000` | Box (`http://gateway:8000/v1`) | Forwards and translates model API requests to your host server (unless `network = "airgap"`). |
+| **Egress proxy** | `:3128` | Box (`http://gateway:3128`) | HTTP/HTTPS forward proxy governed by `airgap` / `off` / `allow` / `on`. |
 | **Admin API** | `127.0.0.1:PORT` | Host only, via `docker exec` | Status, readiness, live network mode, and engine switching. |
 
 ### Why the Admin API lives on the gateway's loopback
@@ -54,10 +54,11 @@ Because the box shares the `inside` network with the gateway, the box can reach 
 ## The Model Route & API Translation
 
 The gateway exposes one stable endpoint to every harness inside the box:
-- **Forwarding & security checks:** Accepts only `GET`, `HEAD`, and `POST` on `/v1/...` paths. Refuses `.` or `..` path segments (including URL-encoded `%2e%2e`), `//`, backslashes, control characters, and WebSocket/protocol upgrades. Request bodies are capped at 32 MiB (256 MiB shared memory budget across concurrent requests).
+- **Forwarding & security checks:** Accepts only `GET`, `HEAD`, and `POST` on `/v1/...` paths. Refuses `.` or `..` path segments (including URL-encoded `%2e%2e`), `//`, backslashes, control characters, and WebSocket/protocol upgrades. Request bodies are capped at 32 MiB (256 MiB shared memory budget across concurrent requests). In `airgap` mode, all `/v1/...` model requests are refused with `403` (`network_airgap`), and switching to `airgap` cancels in-flight model requests.
 - **API translation:**
-  - Against an **`openai`** or **`lmstudio`** server: `/v1/chat/completions` and `/v1/models` pass through; `POST /v1/responses` (Codex CLI) and `POST /v1/messages` + `/v1/messages/count_tokens` (Claude Code) are translated to `/v1/chat/completions` and back—including streaming **SSE** (Server-Sent Events), tool calls, and stop/finish reasons (`length` <-> `max_tokens` / `incomplete`).
-  - Against an **`anthropic`** server: `/v1/messages` and `count_tokens` pass through (falling back to a local token estimate on 404); `/v1/chat/completions` and `/v1/responses` are translated to `/v1/messages` and back (defaulting `max_tokens` to 4096 if omitted).
+  - Against an **`openai`** or **`lmstudio`** server: `/v1/chat/completions` and `/v1/models` pass through; `POST /v1/responses` (Codex CLI) and `POST /v1/messages` + `/v1/messages/count_tokens` (Claude Code) are translated to `/v1/chat/completions` and back—including streaming **SSE** (Server-Sent Events), tool calls, real usage counts (`stream_options.include_usage`, retrying once without it on `400`), and stop/finish reasons (`length` <-> `max_tokens` / `incomplete`).
+  - Against an **`anthropic`** server: `/v1/messages` passes through; `/v1/messages/count_tokens` passes through only when the server returns HTTP 200 with a valid non-negative integer `input_tokens` (falling back to a local estimate otherwise, handling servers that return 200 with an error body); `/v1/chat/completions` and `/v1/responses` are translated to `/v1/messages` and back (defaulting `max_tokens` to 4096 if omitted).
+- **The `default` model alias (`v0.4.0`):** When `[engine].default_model` is set, requests for `"model": "default"` are rewritten to that configured model ID on every route, while `gateway.log` and `X-Ezbx-Model` record the real model. On current `main`, `GET /v1/models` also injects a `default` entry on the page containing the configured target model.
 - **Streaming & timeouts:** Streams are flushed chunk-by-chunk with no buffering. If the box disconnects, the gateway cancels the upstream engine request so your GPU stops generating immediately. Wait limit for first byte is 30 minutes; idle limit mid-stream is 10 minutes.
 - **Response headers:** Every reply from the engine gets `X-Ezbx-Engine`, `X-Ezbx-Request-Id`, and (when named) `X-Ezbx-Model` (any `X-Ezbx-*` header sent by the upstream engine itself is stripped first).
 
@@ -66,7 +67,7 @@ The gateway exposes one stable endpoint to every harness inside the box:
 ## Gateway Request Log
 
 When `[gateway].log` is `true` (the default), the gateway writes one JSON object per line to `state/<box>/logs/gateway.log`:
-- **Recorded:** timestamp, request ID, route (`model`, `proxy`, `admin`), method/path or host:port, engine, model, HTTP status, latency (`ms` and `ttfb_ms`), whether a proxy request was `blocked` and why (`network_off`, `not_on_allowlist`, `local_address`, `port_not_allowed`), and early disconnects (`client_gone`, `engine_idle`, `network_tightened`).
+- **Recorded:** timestamp, request ID, route (`model`, `proxy`, `admin`), method/path or host:port, engine, model, HTTP status, latency (`ms` and `ttfb_ms`), `tokens_in` / `tokens_out` *(new in `v0.4.0`: read from JSON bodies up to 4 MiB or SSE `data:` lines up to 1 MiB, in OpenAI or Anthropic format)*, whether a proxy/airgap request was `blocked` and why (`network_airgap`, `network_off`, `not_on_allowlist`, `local_address`, `port_not_allowed`), `doctor: true` for `ezbx doctor` probes, and early ends (`client_gone`, `engine_idle`, `network_tightened`).
 - **Never recorded:** prompts, model replies, API keys, or the admin token.
 
 ---
@@ -74,7 +75,6 @@ When `[gateway].log` is `true` (the default), the gateway writes one JSON object
 ## Planned Gateway Additions
 
 Items noted in the design docs for later versions:
-- Per-provider reverse routes for cloud API keys (design decision 8)
-- Token counts (`tokens_in`, `tokens_out`) in `gateway.log`
-- A `default` model alias so harness configs don't need rewriting when swapping models
+- Per-provider reverse routes for cloud API keys (Design Decision 8)
 - Engine unload support (`POST /admin/engine/unload` for "gaming mode")
+- Log rotation by size and an opt-in debugging switch for request payloads

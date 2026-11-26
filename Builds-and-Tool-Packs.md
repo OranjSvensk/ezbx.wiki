@@ -3,14 +3,15 @@
 `ezbx build` builds the two Docker images (`ezbx-gateway` and `ezbx-box`) from files **embedded directly inside the `ezbx` binary** (via Go's `embed` package), so `ezbx build` works even without a clone of the repository.
 
 ```text
-ezbx build                  # Build missing gateway/box images for ezbx.toml
-ezbx build --prune          # Also remove older ezbx images (asks first)
+ezbx build                  # Build missing gateway/box images for all boxes in ezbx.toml
+ezbx build --box NAME       # Build images for one box only
+ezbx build --prune          # Also remove older ezbx images (asks first; keeps all boxes' current ones)
 ezbx build --prune --yes    # Prune older images without prompting
 ```
 
 - `ezbx init` builds missing images automatically right before starting the box.
-- `ezbx up` **never** builds images; if an image is missing, it tells you to run `ezbx build`.
-- After editing `harnesses` or `tools` in `ezbx.toml`, run `ezbx build`, `ezbx down`, and `ezbx up`.
+- `ezbx up` and `ezbx start` **never** build images; if an image is missing, they tell you to run `ezbx build`.
+- After editing `harnesses` or `tools` in `ezbx.toml` (or running `ezbx harness add | remove`), run `ezbx build`, `ezbx down`, and `ezbx up`.
 
 ---
 
@@ -19,7 +20,7 @@ ezbx build --prune --yes    # Prune older images without prompting
 Every image is tagged with the first 12 hex characters of a SHA-256 hash of its exact inputs (for example `ezbx-box:3f2a9c1d0b7e`) and carries the full hash in an `ezbx.inputs` Docker label:
 
 - **Gateway (`ezbx-gateway:<hash>`):** Deterministic tar of the embedded source and `docker/gateway.Dockerfile`. Any change to `ezbx`'s code produces a new gateway hash. (~13–15 MB.)
-- **Box (`ezbx-box:<hash>`):** Deterministic tar of `docker/box.Dockerfile`, the selected harnesses' install files/lockfiles (not `manifest.json` notes), and the selected tools. Adding/removing a harness or tool produces a new box image name.
+- **Box (`ezbx-box:<hash>`):** Deterministic tar of `docker/box.Dockerfile`, the selected harnesses' install files/lockfiles (not `manifest.json` notes), and the selected tools. Adding/removing a harness or tool produces a new box image name. Two boxes with identical harnesses and tools share the same box image automatically.
 - **`ezbx up` verification:** Computes the expected hash from your `ezbx.toml` and refuses any image missing the matching `ezbx.inputs` label (preventing manually tagged `docker build -t` images from slipping in).
 - **Build record (`images.json`):** Stored next to `ezbx.toml`. After building, `ezbx` inspects the finished image in a throwaway zero-network, zero-capability container to record the exact Debian snapshot date, Debian package versions, and installed harness versions.
 

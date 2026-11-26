@@ -1,16 +1,17 @@
 # Network Control (`ezbx net`)
 
-`ezbx` controls outbound internet access from the box through the gateway's **egress proxy** (`:3128`). Because the box sits on an isolated internal network with no direct route to the internet, any tool that ignores proxy environment variables simply fails to connect.
+`ezbx` controls outbound internet access from the box through the gateway's **egress proxy** (`:3128`) and controls model server access through the gateway's **model route** (`:8000`). Because the box sits on an isolated internal network with no direct route out, any tool that ignores proxy environment variables simply fails to connect.
 
 ---
 
-## The Three Network Modes
+## The Four Network Modes
 
-| Mode | Model Route to Host | Outbound Internet |
-|---|---|---|
-| `off` *(default)* | Yes | **None.** Every proxy request gets `403 Forbidden`. |
-| `allow` | Yes | **Only approved domain names** (from `ezbx.toml`'s `allow` list, harness domains, and `ezbx net allow`). |
-| `on` | Yes | **Public internet** (local, LAN, loopback, and cloud metadata addresses remain blocked). |
+| Mode | Model Route to Host | Outbound Internet | Intended Use |
+|---|---|---|---|
+| `airgap` *(new in `v0.4.0`)* | **No.** Every model request gets `403` (`network_airgap`). | **None.** Every proxy request gets `403 Forbidden`. | Offline tests, builds, linters, and reviewed scripts. |
+| `off` *(default)* | Yes | **None.** Every proxy request gets `403 Forbidden`. | Local AI coding with no internet access. |
+| `allow` | Yes | **Only approved domain names** (from `ezbx.toml`'s `allow` list, harness domains, and `ezbx net allow`). | Package registries or specific approved websites. |
+| `on` | Yes | **Public internet** (local, LAN, loopback, and cloud metadata addresses remain blocked). | Research or setup sessions approved by the human. |
 
 ---
 
@@ -22,13 +23,15 @@ ezbx net allow registry.npmjs.org # Approve a host (saved to state/<box>/approve
 ezbx net remove registry.npmjs.org# Remove a saved host and apply live
 ezbx net allow                    # Switch running box to allow mode (until next ezbx up)
 ezbx net on                       # Switch running box to on mode (until next ezbx up)
-ezbx net off                      # Switch running box to off mode
+ezbx net off                      # Switch running box to off mode (model route only)
+ezbx net airgap                   # Close model route too (cancels in-flight model requests)
 ```
 
 ### Temporary vs. Permanent Changes
-- **Mode switches** (`ezbx net off`, `allow`, `on`) apply only to the **running gateway**. The next `ezbx up` or gateway container restart reverts to `network` in `ezbx.toml`, so a forgotten `ezbx net on` never persists across sessions.
+- **Mode switches** (`ezbx net airgap`, `off`, `allow`, `on`) apply only to the **running gateway**. The next `ezbx up` or gateway container restart reverts to `network` in `ezbx.toml`, so a forgotten `ezbx net on` never persists across sessions.
 - **Approved hosts** (`ezbx net allow HOST`) are saved in `state/<box>/approved-hosts` (mounted read-only into the gateway, never the box), so they persist across restarts until removed with `ezbx net remove HOST`.
-- **Tightening closes active tunnels:** Switching from `on` to `allow` or `off` immediately closes any open tunnels that violate the new rules (logged as `"closed": "network_tightened"`).
+- **Tightening closes active tunnels and requests:** Switching from `on` to `allow` or `off` immediately closes any open proxy tunnels that violate the new rules, and switching to `airgap` also cancels any in-flight model requests at the upstream engine (both logged as `"closed": "network_tightened"`).
+- **Clean blocked-hosts summary (`v0.4.0`):** `ezbx doctor`'s own proxy probes carry `X-Ezbx-Doctor: 1` (logged as `"doctor": true`) and are excluded from `ezbx net`'s list of blocked hosts.
 
 > **Read-only folder reminder:** If you have read-only folders mounted, `ezbx net allow` and `ezbx net on` print a reminder naming those `/readonly/...` folders—an agent with internet access can upload anything it can read.
 

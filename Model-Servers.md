@@ -14,7 +14,7 @@ Each API kind is defined as a plain data file in `providers/<id>/adapter.json`:
 |---|---|---|---|
 | **OpenAI-compatible** | `openai` | `GET /v1/models` (with a `data` list) and `POST /v1/chat/completions` | Works with LM Studio, Ollama, llama.cpp, vLLM, and any other OpenAI-compatible server. |
 | **LM Studio** | `lmstudio` | OpenAI routes plus `GET /api/v1/models` | Reads model `max_context_length` and skips `type == "embedding"` models automatically. |
-| **Anthropic-compatible** | `anthropic` | `GET /v1/models` (with `data` and `has_more`) and `POST /v1/messages` | Passes `/v1/messages` & `count_tokens` through; translates `/v1/chat/completions` and `/v1/responses`. |
+| **Anthropic-compatible** | `anthropic` | `GET /v1/models` (with `data` and `has_more`) and `POST /v1/messages` | Passes `/v1/messages` & valid `count_tokens` through (falls back to local estimate if missing/invalid); translates `/v1/chat/completions` and `/v1/responses`. |
 
 - **`api = "auto"` (default):** Picks the most specific API kind that the server answers. For example, LM Studio answers both `openai` and `lmstudio`, so `lmstudio` wins. Setting `api = "openai"` explicitly uses only the plain OpenAI routes, and `ezbx up` refuses a server that doesn't speak the named kind.
 - **No model lifecycle control:** `ezbx` never starts, stops, or unloads your models—that stays with you and your server.
@@ -43,9 +43,24 @@ If you move your model server to another port or swap servers while the box is r
 ```text
 ezbx engine use --url http://127.0.0.1:8080
 ```
-The running gateway swaps its upstream for new requests (in-flight requests finish on the old server), and `ezbx` refreshes the harness configs inside the box. This lasts until the next `ezbx up`, which returns to `ezbx.toml`.
+The running gateway swaps its upstream for new requests (in-flight requests finish on the old server), and `ezbx` refreshes the harness configs inside the box. This lasts until the next `ezbx up`, which returns to `ezbx.toml`. Switching to a new URL also drops any previous `key_env`, `host`, and `default_model`.
 
 *(Note: `ezbx engine use` refuses keyed engines; for servers with `key_env`, update `ezbx.toml` and run `ezbx down` then `ezbx up`.)*
+
+---
+
+## The `default` Model Alias (`default_model`)
+
+*(New in `v0.4.0`)* Under `[engine]` in `ezbx.toml`, you can set a `default_model`:
+```toml
+[engine]
+url           = "http://127.0.0.1:1234"
+default_model = "my-coding-model"
+```
+- Any request sent to the gateway asking for `"model": "default"` (across `/v1/chat/completions`, `/v1/responses`, and `/v1/messages`) is rewritten to the configured `default_model` before reaching your server.
+- `gateway.log` and the `X-Ezbx-Model` response header always record the **real** model name.
+- On current `main` (landed right after `v0.4.0`), `GET /v1/models` also advertises `default` alongside your server's models (inheriting the target model's capabilities), and `ezbx up` configures all seven harnesses to select `default` automatically when `default_model` is set.
+- `default_model` must be up to 200 printable ASCII characters and cannot be `"default"` itself.
 
 ---
 

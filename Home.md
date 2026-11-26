@@ -2,7 +2,7 @@
 
 **ezbx** runs AI coding and assistant tools inside an isolated Docker **container** (a lightweight, sealed-off Linux environment), while your AI model server keeps running on your own computer with full access to your GPU.
 
-> **Current status (`v0.3.1`):** Built and verified end to end on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). All seven AI harnesses, read-only folders with secret masking, starter profiles, and OpenAI / LM Studio / Anthropic API kinds are working and tested. Linux, macOS, and cloud API key routes are planned next.
+> **Current status (`v0.4.0`):** Built and verified end to end on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). All seven AI harnesses, read-only folders with secret masking, starter profiles, and OpenAI / LM Studio / Anthropic API kinds work. New in `v0.4.0`: multiple boxes in one `ezbx.toml`, the `airgap` network mode, the phase 1 JSON [Runtime Contract](Runtime-Contract) (`version --json`, `create`, `start`, `exec`, `status`, `stop`, `destroy --json`), gateway token counts, `default` model alias routing, and `ezbx harness add | remove | list` (with harnesses selecting `default` automatically on current `main`). Linux and macOS builds are published but untested.
 
 ---
 
@@ -13,7 +13,7 @@ Running AI agents directly on your computer gives them access to all your files,
 - **The model stays on your PC.** Any local server that speaks an OpenAI- or Anthropic-compatible **API** (the web interface programs use to talk to each other) works—ezbx does not lock you into one server program.
 - **The work stays in the box.** The agent runs as an unprivileged user inside a container and can only edit the one **workspace** folder you pick.
 - **One stable gateway in between.** A small gateway container sits between the box and your PC. If you switch model servers or ports, you update one setting instead of reconfiguring every agent tool.
-- **Internet off by default.** A switch controls whether the agent has no internet (`off`), access only to approved websites (`allow`), or public internet (`on`)—with your local network and computer always blocked.
+- **Internet off by default.** A switch controls whether the agent has no model or internet (`airgap`), only the local model (`off`), access only to approved websites (`allow`), or public internet (`on`)—with your local network and computer always blocked.
 - **Automatic undo points.** Before every session, ezbx snapshots your workspace outside the container so you can inspect diffs (`ezbx review --diff`) and undo changes (`ezbx rewind`).
 - **Root stays with you.** The agent can never become administrator inside its box or install OS packages on its own.
 
@@ -37,18 +37,19 @@ ezbx shell pi
 ## How the Wiki Is Organized
 
 ### Start Here
-- **[Getting Started](Getting-Started)** — Prerequisites, installation options, first-time setup with `ezbx init`, and daily workflow.
+- **[Getting Started](Getting-Started)** — Prerequisites, installation options, first-time setup with `ezbx init`, multi-box setups, and daily workflow.
 - **[Starter Profiles](Starter-Profiles)** — Ready-made setups (`offline`, `open`, `python-ml`, `research`, `web-dev`) for common workflows.
 
 ### Using ezbx
-- **[Configuration (`ezbx.toml`)](Configuration)** — File locations per OS, every config section, strict validation, and example settings.
+- **[Configuration (`ezbx.toml`)](Configuration)** — File locations per OS, multi-box sections, `default_model`, strict validation, and example settings.
 - **[CLI Command Reference](CLI-Reference)** — Every `ezbx` command and flag grouped by task.
-- **[AI Harnesses](AI-Harnesses)** — Details on all 7 supported tools (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`), pinned versions, offline flags, and config templates.
-- **[Model Servers & API Kinds](Model-Servers)** — How `openai`, `lmstudio`, and `anthropic` detection works, API keys, reasoning models, and switching servers.
+- **[Runtime Contract (`--json`)](Runtime-Contract)** — Non-interactive JSON commands (`create`, `start`, `exec`, `status`, `stop`, `destroy --json`, `version --json`) for programs that drive `ezbx`.
+- **[AI Harnesses](AI-Harnesses)** — Details on all 7 supported tools (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`), `ezbx harness`, pinned versions, and config templates.
+- **[Model Servers & API Kinds](Model-Servers)** — How `openai`, `lmstudio`, and `anthropic` detection works, API keys, the `default` model alias, reasoning models, and switching servers.
 
 ### Security & Internals
-- **[Architecture & The Gateway](Architecture-and-Gateway)** — Network isolation by topology, API translation (`/v1/responses` and `/v1/messages`), key injection, and the loopback admin API.
-- **[Network Control (`ezbx net`)](Network-Control)** — Managing `off`, `allow`, and `on` modes, saved allowlists, and blocked-connection logs.
+- **[Architecture & The Gateway](Architecture-and-Gateway)** — Network isolation by topology, API translation (`/v1/responses` and `/v1/messages`), key injection, token logging, and the loopback admin API.
+- **[Network Control (`ezbx net`)](Network-Control)** — Managing `airgap`, `off`, `allow`, and `on` modes, saved allowlists, and blocked-connection logs.
 - **[Read-Only Folders & Secret Masking](Read-Only-Folders)** — Sharing reference folders safely at `/readonly/<name>` with automatic `.env` and key masking.
 - **[Snapshots, Review & Rewind](Snapshots-and-Rewind)** — How ezbx's external snapshot store protects `/workspace` and undoes agent changes (including nested `.git` repos).
 - **[Builds, Lockfiles & Tool Packs](Builds-and-Tool-Packs)** — Content-addressed images, `ezbx.lock`, `images.json`, pinned packages, and `pack:coding` / `pack:web` / `pack:media`.
@@ -56,4 +57,4 @@ ezbx shell pi
 
 ### Maintenance & Planning
 - **[Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)** — `ezbx admin shell`, `ezbx reset` backups, `ezbx destroy`, `ezbx doctor`, and common fixes.
-- **[Roadmap & Ideas](Roadmap)** — Candidate themes for `v0.4.0`, longer-term ideas, and `v1.0.0` goals.
+- **[Roadmap & Ideas](Roadmap)** — What shipped in `v0.4.0`, pre-`1.0.0` focus, `v0.5.0` candidates, and longer-term ideas.

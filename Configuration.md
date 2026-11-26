@@ -30,12 +30,14 @@ See the committed reference file: [ezbx.toml.example](https://github.com/OranjSv
 ```toml
 version = 1
 
+# More boxes can follow as [box.other] sections with their own workspace;
+# commands then need --box NAME. They share the [engine] below.
 [box.main]                        # name: up to 32 lowercase letters, digits, and dashes
 workspace = '~/ezbx/workspace'    # the ONLY host folder the agent can write to
 # memory  = "8g"                  # default: half of Docker's memory, from 2g to 8g
 # cpus    = 4                     # default: no limit
 # pids    = 512                   # process limit, default 512 (minimum 64)
-network   = "off"                 # off | allow | on
+network   = "off"                 # airgap | off | allow | on
 # allow   = ["registry.npmjs.org"] # extra hosts allowed in "allow" mode
 harnesses = ["pi"]                # at least one verified harness
 tools     = ["pack:coding"]       # packs (pack:coding, pack:web, pack:media) and/or single tools
@@ -59,6 +61,7 @@ url     = "http://127.0.0.1:1234"
 api     = "auto"                  # auto | openai | lmstudio | anthropic
 # key_env = "ENGINE_API_KEY"      # NAME of env var holding key (never the key itself)
 # host    = "localhost:PORT"      # optional Host header override
+# default_model = "MODEL"         # what a request for the model "default" gets
 
 # Optional model facts that servers don't report (use ID from "ezbx engine detect")
 # [models."big-model"]
@@ -79,17 +82,17 @@ log = true                        # write JSON request log to state/<box>/logs/g
 - `version` *(required)*: Must be `1`.
 
 ### `[box.<name>]`
-Currently `ezbx` runs one box per config file (the format uses `[box.<name>]` so multi-box support can be added later). Box names may use up to 32 lowercase letters, digits, and dashes (`[a-z0-9][a-z0-9-]{0,31}`).
+Since `v0.4.0`, one `ezbx.toml` can hold **several** `[box.<name>]` sections sharing `[engine]`. Each box has its own containers, networks, `/home/agent` volume, state folder, and image. Box names may use up to 32 lowercase letters, digits, and dashes (`[a-z0-9][a-z0-9-]{0,31}`). When multiple boxes exist, commands require `--box NAME` (never guessed).
 
 | Key | Required | Default | Notes |
 |---|---|---|---|
-| `workspace` | Yes | — | The only host folder mounted read-write at `/workspace`. Refuses drive roots, home root, system folders, and ezbx config/state folders. |
+| `workspace` | Yes | — | The only host folder mounted read-write at `/workspace`. Refuses drive roots, home root, system folders, `ezbx` config/state folders, and overlaps with another box's workspace. |
 | `memory` | No | Half of Docker VM memory (`2g`–`8g`) | Docker size format like `"4g"` or `"512m"`. |
 | `cpus` | No | No limit (`0`) | Number of CPUs (e.g., `4` or `2.5`). |
 | `pids` | No | `512` | Max processes inside the box (minimum `64`). |
-| `network` | No | `"off"` | `"off"`, `"allow"`, or `"on"`. |
+| `network` | No | `"off"` | `"airgap"`, `"off"`, `"allow"`, or `"on"`. |
 | `allow` | No | `[]` | Domain names (`registry.npmjs.org`) or subdomain wildcards (`*.example.com`). IP addresses and top-level wildcards (`*.com`) are refused. |
-| `harnesses` | Yes | `["pi"]` (via `init`) | Non-empty list of harness IDs. Changing this requires `ezbx build`, `ezbx down`, `ezbx up`. |
+| `harnesses` | Yes | `["pi"]` (via `init`) | Non-empty list of harness IDs. Change via `ezbx harness add \| remove` or editing `ezbx.toml`, then `ezbx build`, `ezbx down`, `ezbx up`. |
 | `tools` | No | `[]` (or `["pack:coding"]` via `init`) | Tool packs (`pack:coding`, `pack:web`, `pack:media`) and individual tool IDs (`ffmpeg`, `jq`, etc.). Changing this requires `ezbx build`, `ezbx down`, `ezbx up`. |
 
 ### `[box.<name>.snapshots]`
@@ -106,11 +109,12 @@ Repeatable table for read-only folders mounted at `/readonly/<name>`. See [Read-
 - `unmask`: Built-in default mask patterns to reveal again (must match a default pattern verbatim).
 
 ### `[engine]`
-Configures the single upstream model server address that `ezbx up` and `ezbx doctor` contact.
+Configures the single upstream model server address shared by all boxes in `ezbx.toml` (and contacted by `ezbx up` and `ezbx doctor`).
 - `url`: Server address starting with `http://` or `https://` (e.g., `"http://127.0.0.1:1234"`).
 - `api`: `"auto"` (default — picks the most specific API kind the server answers), `"openai"`, `"lmstudio"`, or `"anthropic"`.
 - `key_env`: **Name** of an environment variable on your host holding the API key (for example `"ENGINE_API_KEY"`). Requires `url` to be set so the key is never sent anywhere else.
 - `host`: Custom `Host` header to send to the engine (useful for servers with DNS-rebinding checks on non-standard setups).
+- `default_model`: *(New in `v0.4.0`)* Model ID on the server that gateway requests for `"model": "default"` route to (up to 200 printable ASCII characters; cannot be `"default"` itself). Cleared if you switch to a new server URL.
 
 > **Upgrading from ezbx 0.2 or earlier:** Configs using the old `engine.use` or `[engine.<id>]` tables are refused with a helpful message showing the new `[engine]` format.
 
@@ -122,4 +126,4 @@ Optional per-model metadata for facts that local servers don't report (use the m
 - `name`: Friendly display name for harness configs.
 
 ### `[gateway]`
-- `log`: `true` (default) or `false`. Controls whether JSON request metadata (without prompt/reply content or keys) is written to `logs/gateway.log`.
+- `log`: `true` (default) or `false`. Controls whether JSON request metadata (including token counts, without prompt/reply content or keys) is written to `logs/gateway.log`.

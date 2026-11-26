@@ -2,7 +2,7 @@
 
 This guide walks you through installing `ezbx`, setting up your first sandboxed box with `ezbx init`, running an AI harness inside it, undoing workspace changes, and keeping everything healthy.
 
-> **Platform scope:** `ezbx v0.3.1` is built and verified on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). Linux and macOS support is planned next.
+> **Platform scope:** `ezbx v0.4.0` is built and verified on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). Linux and macOS binaries are published with each release, and tested support for them is planned next.
 
 ---
 
@@ -39,7 +39,7 @@ winget install OranjSvensk.ezbx
 
 ### Go `install` or Source Build (Go 1.27+)
 ```text
-go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.3.1
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.4.0
 ```
 Or from a local clone:
 ```text
@@ -83,6 +83,7 @@ Want to start from a ready-made setup like `web-dev` or `python-ml`? See [Starte
    - **Workspace:** The **only** host folder the agent can edit (mounted at `/workspace` inside the container). `ezbx` refuses drive roots, your home folder itself, system folders, and its own config/state folders.
    - **Read-only folders (optional):** Extra folders the agent can read at `/readonly/<name>` with secret files automatically masked. See [Read-Only Folders & Secret Masking](Read-Only-Folders).
 7. **Network mode & memory limit:**
+   - `airgap`: Nothing at all, not even the model route; useful for offline tests, builds, and linters.
    - `off` (default): No internet; only the model route through the gateway works.
    - `allow`: Only approved domain names are reachable.
    - `on`: Public internet allowed; local/LAN/cloud-metadata addresses stay blocked.
@@ -109,6 +110,10 @@ ezbx shell openclaw
 
 - Anything after `--` is passed straight to the harness (for example: `ezbx shell pi -- -p "explain main.go"`).
 - Run `ezbx shell` with no harness name for a plain `bash` shell inside `/workspace`.
+- Want to run one command without opening a terminal (or from a script)? Use `ezbx exec`:
+  ```text
+  ezbx exec -- npm test
+  ```
 
 ### Review and undo changes
 Every `ezbx shell` automatically takes a workspace **snapshot** before opening. Snapshots are stored on your host outside the container so the agent cannot tamper with them.
@@ -131,18 +136,22 @@ ezbx net                          # Show current mode, allowed hosts, and blocke
 ezbx net allow registry.npmjs.org # Permanently save and allow a host
 ezbx net allow                    # Temporarily switch to allow mode (resets on next ezbx up)
 ezbx net on                       # Temporarily allow public internet (resets on next ezbx up)
-ezbx net off                      # Return to off mode
+ezbx net off                      # Return to off mode (model route only)
+ezbx net airgap                   # Close the model route too (ends in-flight model requests)
 ```
 
 ### Stop, rebuild, or check health
 ```text
+ezbx status     # See whether a box is missing, stopped, running, or unhealthy
 ezbx down       # Stop and remove containers & networks (keeps workspace, home volume, snapshots)
 ezbx up         # Start containers again from ezbx.toml
 ezbx doctor     # Run full security, isolation, and model connectivity checks
 ```
 
-If you edit `harnesses` or `tools` in `ezbx.toml` later, rebuild and recreate the box:
+### Add or remove harnesses and tools
+Change a box's harnesses with `ezbx harness` (or edit `harnesses` / `tools` in `ezbx.toml`), then rebuild and recreate the box:
 ```text
+ezbx harness add opencode
 ezbx build
 ezbx down
 ezbx up
@@ -150,8 +159,28 @@ ezbx up
 
 ---
 
+## 5. Default Model & Several Boxes
+
+### Choosing a default model (`default_model`)
+Set `default_model` under `[engine]` in `ezbx.toml` to a model ID listed by your server. Any request sent to the gateway for `"model": "default"` is routed to that model.
+- On current `main` (landed right after `v0.4.0`), `ezbx up` also configures all seven harnesses to select `default` automatically when `default_model` is set, and `GET /v1/models` advertises `default` alongside your server's models.
+- If you change `default_model`, restart with `ezbx down` and `ezbx up` to update the harnesses.
+
+### Running several boxes
+One `ezbx.toml` can hold several `[box.<name>]` sections sharing one `[engine]` model server. Each box gets its own workspace, harnesses, network mode, containers, and snapshots (no two boxes may share or nest workspaces).
+```text
+ezbx init --box docs-box
+ezbx build --box docs-box
+ezbx up --box docs-box
+ezbx shell pi --box docs-box
+```
+When `ezbx.toml` has more than one box, pass `--box NAME` to every command so `ezbx` never guesses. Automation tools can also use the non-interactive commands in [Runtime Contract (`--json`)](Runtime-Contract).
+
+---
+
 ## Next Steps
 
 - Check out [Starter Profiles](Starter-Profiles) to tailor your setup.
 - Learn every setting in [Configuration (`ezbx.toml`)](Configuration).
+- See [Runtime Contract (`--json`)](Runtime-Contract) if another program drives `ezbx`.
 - Read [Threat Model & Isolation Testing](Threat-Model-and-Testing) to understand what the sandbox does—and doesn't—protect against.
