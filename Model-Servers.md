@@ -59,7 +59,7 @@ default_model = "my-coding-model"
 ```
 - Any request sent to the gateway asking for `"model": "default"` (across `/v1/chat/completions`, `/v1/responses`, and `/v1/messages`) is rewritten to the configured `default_model` before reaching your server.
 - `gateway.log` and the `X-Ezbx-Model` response header always record the **real** model name.
-- On current `main` (landed right after `v0.4.0`), `GET /v1/models` also advertises `default` alongside your server's models (inheriting the target model's capabilities), and `ezbx up` configures all seven harnesses to select `default` automatically when `default_model` is set.
+- `GET /v1/models` advertises `default` alongside your server’s models. It inherits the configured target’s capabilities, and `ezbx up` configures all seven harnesses to select it.
 - `default_model` must be up to 200 printable ASCII characters and cannot be `"default"` itself.
 
 ---
@@ -82,6 +82,10 @@ If your local server requires an API key:
 - **Scoped strictly to `[engine].url`:** `key_env` requires `url` to be set, never follows HTTP redirects, and is never sent to hint ports. Moving to a new URL in `init` or `engine use` clears any old `key_env` and `host`.
 
 ---
+
+## Host Reachability
+
+On native Linux, use an address reachable from the Docker bridge and host. The Docker Desktop host aliases are for Desktop. An `airgap` box starts without probing the configured model server, including when startup runs the doctor. [Native Linux setup](Getting-Started#native-linux-pilot)
 
 ## Common Server Gotchas
 

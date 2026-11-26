@@ -97,7 +97,7 @@ ezbx harness remove ID... [--box NAME] [--config FILE]
 
 ## Runtime Contract & Automation
 
-*(New in `v0.4.0`)* Non-interactive commands with `--json` output and machine-readable error codes for external programs. See [Runtime Contract (`--json`)](Runtime-Contract) for full schemas and error codes.
+Non-interactive commands expose JSON results, machine-readable errors, and event streams. [Runtime Contract](Runtime-Contract)
 
 ```text
 ezbx version [--json]
@@ -105,10 +105,12 @@ ezbx status [--box NAME] [--config FILE] [--json]
 ezbx create --box NAME --workspace FOLDER [--network MODE] [--allow HOST]... [--readonly FOLDER]... [--harness LIST] [--tools LIST] [--profile NAME] [--memory 8g] [--url ADDRESS] [--api KIND] [--key-env NAME] [--config FILE] [--json]
 ezbx start [--box NAME] [--config FILE] [--doctor] [--json]
 ezbx stop [--box NAME] [--config FILE] [--json]
+ezbx events --jsonl [--gateway] [--box NAME] [--config FILE] [--since RFC3339]
 ```
 - `ezbx create`: Adds a `[box.NAME]` section to `ezbx.toml` without prompting (keeps `.previous` backup) and creates the workspace folder; builds and starts nothing.
-- `ezbx start` / `ezbx stop`: Same lifecycle as `ezbx up --no-doctor` (pass `--doctor` to run checks) and `ezbx down`, with `--json` status output.
+- `ezbx start` / `ezbx stop`: Same lifecycle as `ezbx up --no-doctor` and `ezbx down`, with `--json` status output. A configured `airgap` box can start without an engine, including with `--doctor`.
 - `ezbx status`: Read-only check reporting `missing`, `stopped`, `running`, or `unhealthy`, plus network mode and image status.
+- `ezbx events`: Follows lifecycle records. Add `--gateway` for the separate gateway stream and `--since` to replay retained records.
 
 ---
 

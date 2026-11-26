@@ -2,7 +2,7 @@
 
 This guide walks you through installing `ezbx`, setting up your first sandboxed box with `ezbx init`, running an AI harness inside it, undoing workspace changes, and keeping everything healthy.
 
-> **Platform scope:** `ezbx v0.4.0` is built and verified on **Windows 11 with Docker Desktop** (Docker Engine 28 or later). Linux and macOS binaries are published with each release, and tested support for them is planned next.
+> **Platform scope for `v0.6.1`:** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers Pi and OpenCode on Ubuntu 24.04 `amd64` with a fake model server. Other Linux configurations and macOS builds are experimental.
 
 ---
 
@@ -10,15 +10,25 @@ This guide walks you through installing `ezbx`, setting up your first sandboxed 
 
 Before you start, you need three things on your computer:
 
-1. **Docker Desktop** (running Docker Engine **28 or later**). `ezbx` never installs or starts Docker for you. Engine 28+ is required for Docker's `gateway_mode_ipv4=isolated` network isolation option.
-2. **A local model server** with at least one model loaded, speaking an OpenAI- or Anthropic-compatible API (for example LM Studio, Ollama, llama.cpp, or another compatible server). You can still run `ezbx init --later` if you want to start your model server afterward.
+1. **Docker Engine 28 or later**, through Docker Desktop on Windows or a local rootful daemon on pilot Linux. `ezbx` uses the isolated bridge option and leaves Docker installation and startup to you.
+2. **A local model server** for model-enabled boxes, with at least one model and an OpenAI- or Anthropic-compatible API. A box configured for `airgap` can start without a model server.
 3. **Go 1.27 or later** *(only needed if you install with `go install` or build from source)*.
+
+---
+
+### Native Linux pilot
+
+- Use a local rootful Docker Engine with rootless mode and user namespace remapping disabled. Run `ezbx` as a regular account that can access Docker.
+- Choose a workspace writable by container UID 1000. On the host, use a suitable directory permission or a targeted access control entry. `ezbx` leaves the host workspace owner and mode as they are.
+- For model-enabled boxes, use a model-server address reachable from both the host and Docker bridge as `[engine].url`. Docker Desktop’s host aliases and a server bound only to loopback are specific to the Desktop setup.
+
+See the [native Linux setup](https://github.com/OranjSvensk/ezbx/blob/v0.6.1/docs/getting-started.md#native-linux-pilot) and [isolation results](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests).
 
 ---
 
 ## 2. Install ezbx
 
-Choose whichever install method fits your setup:
+Install `v0.6.1` from the release archives or with the exact Go command below. Scoop tracks the package version in its bucket.
 
 ### Scoop (Windows)
 ```text
@@ -27,7 +37,7 @@ scoop install ezbx
 ```
 
 ### Winget (Windows)
-*(Available once the `microsoft/winget-pkgs` submission is merged.)*
+Installation becomes available after the package submission is merged. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/486841)
 ```text
 winget install OranjSvensk.ezbx
 ```
@@ -39,7 +49,7 @@ winget install OranjSvensk.ezbx
 
 ### Go `install` or Source Build (Go 1.27+)
 ```text
-go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.4.0
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.6.1
 ```
 Or from a local clone:
 ```text
@@ -58,7 +68,7 @@ ezbx --help
 
 ## 3. Set Up Your First Box (`ezbx init`)
 
-Start Docker Desktop and your model server, then run:
+Start Docker and, for a model-enabled box, your model server. Then run:
 ```text
 ezbx init
 ```
@@ -163,7 +173,7 @@ ezbx up
 
 ### Choosing a default model (`default_model`)
 Set `default_model` under `[engine]` in `ezbx.toml` to a model ID listed by your server. Any request sent to the gateway for `"model": "default"` is routed to that model.
-- On current `main` (landed right after `v0.4.0`), `ezbx up` also configures all seven harnesses to select `default` automatically when `default_model` is set, and `GET /v1/models` advertises `default` alongside your server's models.
+- All seven harnesses select `default` when `default_model` is set. `GET /v1/models` includes the alias alongside the server’s concrete models.
 - If you change `default_model`, restart with `ezbx down` and `ezbx up` to update the harnesses.
 
 ### Running several boxes
@@ -177,6 +187,10 @@ ezbx shell pi --box docs-box
 When `ezbx.toml` has more than one box, pass `--box NAME` to every command so `ezbx` never guesses. Automation tools can also use the non-interactive commands in [Runtime Contract (`--json`)](Runtime-Contract).
 
 ---
+
+## 6. Watch Box Activity
+
+Run `ezbx events --jsonl --box NAME` to follow lifecycle, exec, network-mode, and snapshot events. Use `--gateway` to follow model request outcomes and denied proxy hosts when gateway logging is enabled. Use `--since` to replay retained records. [Runtime Contract](Runtime-Contract#runtime-events)
 
 ## Next Steps
 

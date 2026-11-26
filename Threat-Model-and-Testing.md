@@ -1,6 +1,6 @@
 # Threat Model & Isolation Testing
 
-`ezbx` reduces risk when running AI agents locally—it does **not** eliminate all risk. This page summarizes what `ezbx v0.4.0` protects, what remains your responsibility, and what was verified live on Windows 11 with Docker Desktop.
+This page summarizes the boundaries and residual risks of `ezbx v0.6.1`. The verification record covers Windows 11 with Docker Desktop and a native Ubuntu pilot.
 
 > **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
 
@@ -37,7 +37,7 @@
 - Malware or another user already running under your Windows account (anyone running as you can control Docker and read the state folder).
 - Attacks against your inference engine through model weights/files you load.
 - Multi-user/shared machines (`ezbx` is designed for a single-user workstation).
-- Linux and macOS hosts (the codebase avoids Windows-only assumptions, but live measurements are Windows 11 + Docker Desktop only so far).
+- Linux configurations outside the Ubuntu 24.04 `amd64` pilot, including rootless and user-namespace-remapped Docker, and macOS. The pilot uses local rootful Docker.
 
 ---
 
@@ -50,9 +50,13 @@ Full test logs live in [docs/isolation-test.md](https://github.com/OranjSvensk/e
 - **All 7 harnesses end-to-end:** Built in one shared image (`4.28 GB` with no extra tool packs) with install scripts disabled and Hermes's 61 wheels hash-verified. All 7 (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`) successfully read `note.txt` in `/workspace` and wrote `answer-<harness>.txt` using a real local reasoning model on `network = "off"`—including `/v1/responses` (Codex) and `/v1/messages` (Claude Code) translation.
 - **Multi-box, `airgap`, and `v0.4.0` runtime contract:** Tested two boxes (`vt` in `off`, `vt2` in `airgap`) side by side with `create`, `start`, `exec` (exit codes, `--cwd`, `--env` secret refusal, `--timeout` process termination), `status`, `doctor` (with `doctor: true` probes filtered out of `ezbx net`), and box-scoped `destroy --remove-config --json`.
 - **LM Studio `v0.4.0` gateway check (`openai` & `anthropic` APIs):** Verified real `tokens_in`/`tokens_out` counts across plain and streamed `/v1/chat/completions`, `/v1/messages`, and `/v1/responses`, `"model": "default"` rewriting, and `/v1/messages/count_tokens` fallback when a server returns 200 with an error body.
-- **`default` harness alias (on `main` after `v0.4.0`):** Verified all 7 harnesses selecting `default` against the fake engine on `network = "off"`, routing through `/v1/responses` (Codex), `/v1/messages` (Claude Code), and `/v1/chat/completions` (the other five).
+- **`default` harness alias (shipped in `v0.5.0`):** Verified all 7 harnesses selecting `default` against the fake engine on `network = "off"`, routing through `/v1/responses` (Codex), `/v1/messages` (Claude Code), and `/v1/chat/completions` (the other five).
 - **Read-only folders & masks:** Verified `/dev/null` file masks and `tmpfs` (`readonly`, `0555`) folder masks against both `agent` and capability-less root (`umount`, `remount`, overwrite, delete all refused), Windows junctions left unreachable, new secret files caught by `ezbx shell`, `ezbx exec`, and `ezbx doctor`, and content warnings firing without printing the secret value.
 - **Snapshots, `reset`, `destroy`, and `key_env`:** Verified workspace rewind (including nested `.git` commits), home backup/restore verification, and `engine-key` absent from `docker inspect` and `gateway.log`.
 - **Automated mutation checks:** Security checks across gateway, engine key, read-only masks, snapshots, `default` alias, and `ezbx doctor` are verified in Go tests.
+
+### v0.6.1 Acceptance
+
+The Windows Docker Desktop fixture passed for Pi and OpenCode. Both also passed on native Ubuntu 24.04 `amd64` with a keyed fake engine. The checks covered workspace permissions, read-only masks, model alias routing, isolation, and lifecycle and gateway event replay. OpenCode ran a harness completion, and Pi exercised engine-free airgap startup. [Ubuntu CI](https://github.com/OranjSvensk/ezbx/actions/runs/45907954292) · [Native Linux setup](Getting-Started#native-linux-pilot)
 
 To report a security issue, see [SECURITY.md](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md).

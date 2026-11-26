@@ -8,12 +8,14 @@
 
 | Mode | Model Route to Host | Outbound Internet | Intended Use |
 |---|---|---|---|
-| `airgap` *(new in `v0.4.0`)* | **No.** Every model request gets `403` (`network_airgap`). | **None.** Every proxy request gets `403 Forbidden`. | Offline tests, builds, linters, and reviewed scripts. |
+| `airgap` | **No.** Every model request gets `403` (`network_airgap`). | **None.** Every proxy request gets `403 Forbidden`. | Offline tests, builds, linters, and reviewed scripts. |
 | `off` *(default)* | Yes | **None.** Every proxy request gets `403 Forbidden`. | Local AI coding with no internet access. |
 | `allow` | Yes | **Only approved domain names** (from `ezbx.toml`'s `allow` list, harness domains, and `ezbx net allow`). | Package registries or specific approved websites. |
 | `on` | Yes | **Public internet** (local, LAN, loopback, and cloud metadata addresses remain blocked). | Research or setup sessions approved by the human. |
 
 ---
+
+A box configured for `airgap` can start without a model-server URL. Startup, including `--doctor`, skips model-server contact. If you later switch that running box to a model-enabled mode, attach an unkeyed server with `ezbx engine use` or restart with a server and a model-enabled mode configured. [Runtime Contract](Runtime-Contract)
 
 ## Everyday Commands
 
@@ -32,6 +34,8 @@ ezbx net airgap                   # Close model route too (cancels in-flight mod
 - **Approved hosts** (`ezbx net allow HOST`) are saved in `state/<box>/approved-hosts` (mounted read-only into the gateway, never the box), so they persist across restarts until removed with `ezbx net remove HOST`.
 - **Tightening closes active tunnels and requests:** Switching from `on` to `allow` or `off` immediately closes any open proxy tunnels that violate the new rules, and switching to `airgap` also cancels any in-flight model requests at the upstream engine (both logged as `"closed": "network_tightened"`).
 - **Clean blocked-hosts summary (`v0.4.0`):** `ezbx doctor`'s own proxy probes carry `X-Ezbx-Doctor: 1` (logged as `"doctor": true`) and are excluded from `ezbx net`'s list of blocked hosts.
+
+To watch proxy denials as they happen, run `ezbx events --jsonl --gateway --box NAME` with gateway logging enabled. Proxy probes from `doctor` carry `doctor: true` in this stream. [Gateway activity](Runtime-Contract#gateway-activity)
 
 > **Read-only folder reminder:** If you have read-only folders mounted, `ezbx net allow` and `ezbx net on` print a reminder naming those `/readonly/...` folders—an agent with internet access can upload anything it can read.
 

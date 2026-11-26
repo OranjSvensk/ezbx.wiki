@@ -36,7 +36,7 @@ A standard Docker `--internal` network still gives the virtual bridge an IP addr
 
 ## Inside the Gateway Container (`ezbx-<box>-gateway`)
 
-The gateway is a minimal `scratch` container (~13–15 MB) running the single Go `ezbx` binary with no shell, a non-root user (`65532`), all capabilities dropped, and a **read-only root filesystem**.
+The gateway is a minimal `scratch` container (~13–15 MB) running the single Go `ezbx` binary with no shell, a non-root user, all capabilities dropped, and a **read-only root filesystem**. Docker Desktop uses UID 65532. The native Linux pilot matches the invoking account’s UID and GID so the gateway can read its private host files.
 
 It exposes three listeners:
 
@@ -58,7 +58,7 @@ The gateway exposes one stable endpoint to every harness inside the box:
 - **API translation:**
   - Against an **`openai`** or **`lmstudio`** server: `/v1/chat/completions` and `/v1/models` pass through; `POST /v1/responses` (Codex CLI) and `POST /v1/messages` + `/v1/messages/count_tokens` (Claude Code) are translated to `/v1/chat/completions` and back—including streaming **SSE** (Server-Sent Events), tool calls, real usage counts (`stream_options.include_usage`, retrying once without it on `400`), and stop/finish reasons (`length` <-> `max_tokens` / `incomplete`).
   - Against an **`anthropic`** server: `/v1/messages` passes through; `/v1/messages/count_tokens` passes through only when the server returns HTTP 200 with a valid non-negative integer `input_tokens` (falling back to a local estimate otherwise, handling servers that return 200 with an error body); `/v1/chat/completions` and `/v1/responses` are translated to `/v1/messages` and back (defaulting `max_tokens` to 4096 if omitted).
-- **The `default` model alias (`v0.4.0`):** When `[engine].default_model` is set, requests for `"model": "default"` are rewritten to that configured model ID on every route, while `gateway.log` and `X-Ezbx-Model` record the real model. On current `main`, `GET /v1/models` also injects a `default` entry on the page containing the configured target model.
+- **The `default` model alias (`v0.4.0`):** When `[engine].default_model` is set, requests for `"model": "default"` are rewritten to that configured model ID on every route, while `gateway.log` and `X-Ezbx-Model` record the real model. `GET /v1/models` also injects a `default` entry on the page containing the configured target model.
 - **Streaming & timeouts:** Streams are flushed chunk-by-chunk with no buffering. If the box disconnects, the gateway cancels the upstream engine request so your GPU stops generating immediately. Wait limit for first byte is 30 minutes; idle limit mid-stream is 10 minutes.
 - **Response headers:** Every reply from the engine gets `X-Ezbx-Engine`, `X-Ezbx-Request-Id`, and (when named) `X-Ezbx-Model` (any `X-Ezbx-*` header sent by the upstream engine itself is stripped first).
 
@@ -72,9 +72,12 @@ When `[gateway].log` is `true` (the default), the gateway writes one JSON object
 
 ---
 
+## Gateway Activity Events
+
+`ezbx events --jsonl --gateway` follows model request outcomes and blocked proxy hosts when host logging is enabled. Its 256-record replay is independent of the lifecycle journal. The event data omits model IDs, arbitrary paths, query strings, and request content. [Gateway activity](Runtime-Contract#gateway-activity)
+
 ## Planned Gateway Additions
 
 Items noted in the design docs for later versions:
 - Per-provider reverse routes for cloud API keys (Design Decision 8)
-- Engine unload support (`POST /admin/engine/unload` for "gaming mode")
 - Log rotation by size and an opt-in debugging switch for request payloads

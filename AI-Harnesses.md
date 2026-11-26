@@ -2,11 +2,13 @@
 
 In `ezbx`, a **harness** is an AI coding CLI or assistant tool that runs inside the sandboxed box. All seven supported harnesses are pinned in `ezbx.lock` and verified end to end on Windows 11 with Docker Desktop against both a fake engine and a real local reasoning model.
 
+Pi and OpenCode are also covered by the Ubuntu 24.04 `amd64` pilot using a fake model server. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
+
 > **Pre-`1.0.0` focus:** Before `1.0.0`, development is focused on the `ezbx` runtime, platform support, and maintaining these seven established harnesses. New built-in harnesses and user-registered custom harnesses are planned for revisit after `1.0.0`.
 
 ---
 
-## Supported Harnesses (`v0.4.0`)
+## Supported Harnesses (`v0.6.1`)
 
 | ID | Name | Kind | Pinned Version | Required Tools | Autonomy Flag (Inside Box) |
 |---|---|---|---|---|---|
@@ -35,7 +37,7 @@ Every box keeps at least one harness. After changing harnesses, rebuild and recr
 
 Every time `ezbx up` or `ezbx engine use` runs, `ezbx` queries your model server's `/v1/models` list (and applies any overrides from `[models."<id>"]` in `ezbx.toml`) and writes each installed harness's config files into `/home/agent` inside the box.
 
-On current `main` (post-`v0.4.0`), when `[engine].default_model` is set in `ezbx.toml`, all seven harnesses automatically select the `default` model alias (and still keep concrete models available in pickers).
+When `[engine].default_model` is set in `ezbx.toml`, all seven harnesses select the `default` alias. Concrete models remain available in pickers.
 
 ### Pi (`pi`)
 - **Package:** `@earendil-works/pi-coding-agent@1.5.0` (Node 24).
@@ -90,8 +92,8 @@ Manifests use structured JSON templates with safe placeholders:
 - `${gateway.baseUrl}` — OpenAI-compatible gateway URL inside the box (ends with `/v1`)
 - `${gateway.url}` — Gateway root URL without `/v1`
 - `${gateway.key}` — Placeholder key (not a real credential)
-- `${models.default.id}` — Default model ID (becomes `default` on current `main` when `[engine].default_model` is set)
-- `$each: "models"` — Repeats a block (or keyed object via `"key"`) for every model your server reports, substituting `id`, `name`, `contextWindow`, `maxTokens`, `reasoning`, and `input` (plus a `default` entry on current `main` inheriting the configured target's facts).
+- `${models.default.id}` — Default model ID (becomes `default` when `[engine].default_model` is set)
+- `$each: "models"` — Repeats a block (or keyed object via `"key"`) for every model your server reports, substituting `id`, `name`, `contextWindow`, `maxTokens`, `reasoning`, and `input` (plus a `default` entry inheriting the configured target's facts).
 
 Any unknown placeholder or unexpanded `${...}` stops rendering with a clear error rather than writing a broken config file. You can test rendering locally without starting a box using:
 ```text

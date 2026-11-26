@@ -57,9 +57,9 @@ ezbx destroy [--box NAME] [--remove-config] [--images] [--yes] [--json]
 ezbx doctor [--config FILE] [--box NAME] [--json]
 ```
 
-Checks everything end to end and prints exact fixes for any warning or failure:
+Reports health and recovery steps. Before the first start, it can identify a missing or mismatched image and give the build command for the selected box.
 1. **Docker** is running and is Engine **28 or later**.
-2. **Model server** check against the configured `[engine].url` and the gateway's upstream.
+2. **Model server** check against the configured `[engine].url` and the gateway’s upstream. A box configured for `airgap` skips model-server contact.
 3. **Networks:** `inside` is `--internal` with `gateway_mode_ipv4=isolated` and IPv6 off; `outside` exists and is not internal.
 4. **Gateway:** healthy, non-root, no capabilities, `no-new-privileges`, read-only root filesystem, attached to both networks, no public or admin ports published, no engine key in container env.
 5. **Admin API & images:** admin API responds, engine is ready, and running images match current `ezbx.toml` and `ezbx` build inputs.
@@ -71,6 +71,10 @@ Checks everything end to end and prints exact fixes for any warning or failure:
 
 ## Common Issues & Fixes
 
+### Required images are missing or stale
+
+Run `ezbx doctor --box NAME` and follow the image guidance for that box. Use the same `--config FILE` you passed at startup. Build with `ezbx build --box NAME`, then start the box. If old containers are still running, bring them down before starting again.
+
 ### "Nothing answered at ..." during `up`, or no server listed by `init`
 Make sure your model server is running with at least one model loaded. If it runs on a non-standard port, pass `--url http://127.0.0.1:PORT` to `ezbx init` or update `url` under `[engine]` in `ezbx.toml`.
 
@@ -81,7 +85,7 @@ Your `ezbx.toml` was written by `ezbx` 0.2 or earlier (`engine.use` or `[engine.
 Your model is likely a **reasoning model** spending its token budget on thinking. Add a `[models."<model-id>"]` section to `ezbx.toml` with `reasoning = true` and `max_tokens = 8192`, then run `ezbx down` and `ezbx up` (or `ezbx engine use`).
 
 ### "Permission denied" in `/workspace`
-If Docker created a missing workspace directory as `root`, fix ownership from your host:
+On native Linux, choose a workspace writable by UID 1000 or give that UID targeted write access on the host. On Windows, check the host folder permissions and Docker Desktop shares. If Docker Desktop created a missing workspace as root, you can fix that workspace’s ownership from the host:
 - **PowerShell:** `ezbx admin shell -- chown 1000:1000 /workspace`
 - **Git Bash:** `MSYS_NO_PATHCONV=1 ezbx admin shell -- chown 1000:1000 /workspace` *(prevents Git Bash from rewriting `/workspace` into a Windows path)*.
 

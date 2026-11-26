@@ -109,7 +109,7 @@ Repeatable table for read-only folders mounted at `/readonly/<name>`. See [Read-
 - `unmask`: Built-in default mask patterns to reveal again (must match a default pattern verbatim).
 
 ### `[engine]`
-Configures the single upstream model server address shared by all boxes in `ezbx.toml` (and contacted by `ezbx up` and `ezbx doctor`).
+Configures the model server shared by boxes in `ezbx.toml`. Boxes configured for `airgap` can start with an empty `[engine]` section or without a model server URL.
 - `url`: Server address starting with `http://` or `https://` (e.g., `"http://127.0.0.1:1234"`).
 - `api`: `"auto"` (default — picks the most specific API kind the server answers), `"openai"`, `"lmstudio"`, or `"anthropic"`.
 - `key_env`: **Name** of an environment variable on your host holding the API key (for example `"ENGINE_API_KEY"`). Requires `url` to be set so the key is never sent anywhere else.
@@ -126,4 +126,4 @@ Optional per-model metadata for facts that local servers don't report (use the m
 - `name`: Friendly display name for harness configs.
 
 ### `[gateway]`
-- `log`: `true` (default) or `false`. Controls whether JSON request metadata (including token counts, without prompt/reply content or keys) is written to `logs/gateway.log`.
+- `log`: Defaults to `true`. Controls the host’s `logs/gateway.log` and the separate gateway activity journal. Recreate the box after changing this setting. With `false`, `ezbx events --jsonl --gateway` reports that gateway events are disabled. The lifecycle journal remains available. [Gateway activity](Runtime-Contract#gateway-activity)
