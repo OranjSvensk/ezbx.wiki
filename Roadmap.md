@@ -25,13 +25,17 @@ This page tracks what has shipped and upcoming themes for `ezbx`. Nothing beyond
 
 Before `1.0.0`, the priority is strengthening the **`ezbx` runtime, platform support, and reliability** while maintaining the seven verified harnesses (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`). Adding more built-in harnesses and allowing user-registered custom harnesses are planned for revisit **after `1.0.0`**.
 
+**v0.7.0** adds an opt-in board route so boxed agents can claim and update work through a local MCP service. Local project coordination needs this route, so it comes before the macOS pilot.
+
+**v1.0.0** is the target for the macOS pilot.
+
 ---
 
 ## Open Areas
 
 ### Platform Coverage
 
-Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies Pi and OpenCode with a fake model server. Broader Linux coverage and macOS verification remain open. [Platform scope](Getting-Started#native-linux-pilot)
+Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies text completions for all seven on Ubuntu 24.04 and 26.04 amd64 with a fake model server. Broader Linux verification remains open. The macOS pilot is planned for v1.0.0. [Platform scope](Getting-Started#native-linux-pilot)
 
 ### Cloud API Keys Through the Gateway *(Design Decision 8)*
 Let harnesses inside the box talk to cloud providers (such as Anthropic, OpenAI, OpenRouter, and others) through dedicated reverse routes on the gateway—similar to the local model route—where the gateway injects the API key and forwards only to that provider's fixed host. The box itself never sees the real key.
