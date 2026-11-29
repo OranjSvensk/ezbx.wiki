@@ -1,6 +1,6 @@
 # Threat Model & Isolation Testing
 
-This page summarizes the boundaries and residual risks of `ezbx v0.6.1`. The verification record covers Windows 11 with Docker Desktop and a native Ubuntu pilot.
+This page summarizes the boundaries and residual risks of `ezbx v0.7.1`. The verification record covers Windows 11 with Docker Desktop and the native Ubuntu pilot; it does not imply that every host configuration has been tested.
 
 > **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
 
@@ -37,7 +37,7 @@ This page summarizes the boundaries and residual risks of `ezbx v0.6.1`. The ver
 - Malware or another user already running under your Windows account (anyone running as you can control Docker and read the state folder).
 - Attacks against your inference engine through model weights/files you load.
 - Multi-user/shared machines (`ezbx` is designed for a single-user workstation).
-- Linux configurations outside the Ubuntu 24.04 `amd64` pilot, including rootless and user-namespace-remapped Docker, and macOS. The pilot uses local rootful Docker.
+- Linux configurations outside the Ubuntu 24.04 and 26.04 `amd64` pilot, including rootless and user-namespace-remapped Docker, and macOS. The pilot uses local rootful Docker. The macOS pilot is planned for `1.0.0`.
 
 ---
 
@@ -58,5 +58,9 @@ Full test logs live in [docs/isolation-test.md](https://github.com/OranjSvensk/e
 ### v0.6.1 Acceptance
 
 The Windows Docker Desktop fixture passed for Pi and OpenCode. Both also passed on native Ubuntu 24.04 `amd64` with a keyed fake engine. The checks covered workspace permissions, read-only masks, model alias routing, isolation, and lifecycle and gateway event replay. OpenCode ran a harness completion, and Pi exercised engine-free airgap startup. [Ubuntu CI](https://github.com/OranjSvensk/ezbx/actions/runs/45907954292) · [Native Linux setup](Getting-Started#native-linux-pilot)
+
+### v0.7.1 Acceptance
+
+The release regression checked the Docker Desktop board endpoint through `host.docker.internal`; the stub accepted requests only with the expected loopback `Host` header. The Pi fixture passed with a fake model engine and stub board, including doctor checks, event replay, airgap refusal, and cleanup. Native Ubuntu pilot jobs cover all seven harnesses on Ubuntu 24.04 and 26.04 `amd64`; the Linux release archive also passed Pi acceptance before publication. See the [Go tests](https://github.com/OranjSvensk/ezbx/actions/workflows/go.yml), [Linux pilot](https://github.com/OranjSvensk/ezbx/actions/workflows/linux-pilot.yml), [privacy scan](https://github.com/OranjSvensk/ezbx/actions/workflows/privacy-scan.yml), and [v0.7.1 release](https://github.com/OranjSvensk/ezbx/releases/tag/v0.7.1).
 
 To report a security issue, see [SECURITY.md](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md).

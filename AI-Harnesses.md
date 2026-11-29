@@ -2,13 +2,13 @@
 
 In `ezbx`, a **harness** is an AI coding CLI or assistant tool that runs inside the sandboxed box. All seven supported harnesses are pinned in `ezbx.lock` and verified end to end on Windows 11 with Docker Desktop against both a fake engine and a real local reasoning model.
 
-Pi and OpenCode are also covered by the Ubuntu 24.04 `amd64` pilot using a fake model server. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
+All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot using a fake model server. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
 
 > **Pre-`1.0.0` focus:** Before `1.0.0`, development is focused on the `ezbx` runtime, platform support, and maintaining these seven established harnesses. New built-in harnesses and user-registered custom harnesses are planned for revisit after `1.0.0`.
 
 ---
 
-## Supported Harnesses (`v0.6.1`)
+## Supported Harnesses (`v0.7.1`)
 
 | ID | Name | Kind | Pinned Version | Required Tools | Autonomy Flag (Inside Box) |
 |---|---|---|---|---|---|

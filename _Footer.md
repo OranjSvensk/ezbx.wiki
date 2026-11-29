@@ -1,1 +1,1 @@
-[ezbx v0.6.1](https://github.com/OranjSvensk/ezbx/releases/tag/v0.6.1) · [Main Repository](https://github.com/OranjSvensk/ezbx) · [Example Config](https://github.com/OranjSvensk/ezbx/blob/main/ezbx.toml.example) · [Security Policy](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md)
+[ezbx v0.7.1](https://github.com/OranjSvensk/ezbx/releases/tag/v0.7.1) · [Main Repository](https://github.com/OranjSvensk/ezbx) · [Example Config](https://github.com/OranjSvensk/ezbx/blob/main/ezbx.toml.example) · [Security Policy](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md)

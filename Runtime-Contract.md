@@ -116,4 +116,4 @@ Exit codes: `0` on success, `2` for `invalid_args`, `1` for all other errors.
 - Rebuild and recreate boxes started with an older gateway. With `[gateway] log = false`, the stream reports that gateway events are disabled. Recreate the box after changing the logging setting.
 - Events omit prompts, replies, keys, model IDs, arbitrary request paths, and query strings.
 
-See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v0.6.1/docs/runtime-contract.md#gateway-activity).
+See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v0.7.1/docs/runtime-contract.md#gateway-activity).

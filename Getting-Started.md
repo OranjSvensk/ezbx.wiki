@@ -2,7 +2,7 @@
 
 This guide walks you through installing `ezbx`, setting up your first sandboxed box with `ezbx init`, running an AI harness inside it, undoing workspace changes, and keeping everything healthy.
 
-> **Platform scope for `v0.6.1`:** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers Pi and OpenCode on Ubuntu 24.04 `amd64` with a fake model server. Other Linux configurations and macOS builds are experimental.
+> **Platform scope for `v0.7.1`:** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers text completions for all seven on Ubuntu 24.04 and 26.04 `amd64` with a fake model server. Other Linux configurations and macOS builds are experimental; the macOS pilot is planned for `1.0.0`.
 
 ---
 
@@ -22,13 +22,13 @@ Before you start, you need three things on your computer:
 - Choose a workspace writable by container UID 1000. On the host, use a suitable directory permission or a targeted access control entry. `ezbx` leaves the host workspace owner and mode as they are.
 - For model-enabled boxes, use a model-server address reachable from both the host and Docker bridge as `[engine].url`. Docker Desktop’s host aliases and a server bound only to loopback are specific to the Desktop setup.
 
-See the [native Linux setup](https://github.com/OranjSvensk/ezbx/blob/v0.6.1/docs/getting-started.md#native-linux-pilot) and [isolation results](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests).
+See the [native Linux setup](https://github.com/OranjSvensk/ezbx/blob/v0.7.1/docs/getting-started.md#native-linux-pilot) and [isolation results](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests).
 
 ---
 
 ## 2. Install ezbx
 
-Install `v0.6.1` from the release archives or with the exact Go command below. Scoop tracks the package version in its bucket.
+Install `v0.7.1` from the release archives or with the exact Go command below. Scoop tracks the package version in its bucket.
 
 ### Scoop (Windows)
 ```text
@@ -37,10 +37,7 @@ scoop install ezbx
 ```
 
 ### Winget (Windows)
-Installation becomes available after the package submission is merged. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/486841)
-```text
-winget install OranjSvensk.ezbx
-```
+Winget is not currently available. The initial package submission closed without merging; package work is deferred until `1.0.0`. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/486841)
 
 ### GitHub Releases (Prebuilt Archive)
 1. Download the release archive from [GitHub Releases](https://github.com/OranjSvensk/ezbx/releases).
@@ -49,7 +46,7 @@ winget install OranjSvensk.ezbx
 
 ### Go `install` or Source Build (Go 1.27+)
 ```text
-go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.6.1
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.7.1
 ```
 Or from a local clone:
 ```text

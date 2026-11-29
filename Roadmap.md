@@ -6,8 +6,11 @@ This page tracks what has shipped and upcoming themes for `ezbx`. Nothing beyond
 
 ## Release Milestones
 
+- **`v0.7.1`:** Docker Desktop board endpoints may use `host.docker.internal`. The gateway sends a loopback HTTP `Host` header and retains the configured hostname for HTTPS verification.
+- **`v0.7.0`:** An opt-in per-box route to a local MCP service, with board status, doctor checks, and gateway activity events for board calls.
+- **`v0.6.2`:** Box recovery, reliable gateway event reads on Windows, and all seven harnesses in the Ubuntu pilot.
 - **`v0.6.1`:** First-run recovery guidance, a separate gateway activity stream with bounded replay, and OpenCode coverage in the Ubuntu pilot.
-- **`v0.6.0`:** Native Ubuntu 24.04 `amd64` pilot with local rootful Docker Engine, Pi, and a keyed fake model server.
+- **`v0.6.0`:** Native Ubuntu `amd64` pilot with local rootful Docker Engine, Pi, and a keyed fake model server.
 - **`v0.5.1`:** Engine-free startup for boxes configured for `airgap`, including when startup runs the doctor.
 - **`v0.5.0`:** Lifecycle events with replay and a destroy receipt. All seven harnesses select the `default` alias when configured.
 
@@ -23,11 +26,11 @@ This page tracks what has shipped and upcoming themes for `ezbx`. Nothing beyond
 
 ## Pre-`1.0.0` Focus
 
-Before `1.0.0`, the priority is strengthening the **`ezbx` runtime, platform support, and reliability** while maintaining the seven verified harnesses (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`). Adding more built-in harnesses and allowing user-registered custom harnesses are planned for revisit **after `1.0.0`**.
+Before `1.0.0`, the priority is strengthening the **`ezbx` runtime, platform support, and reliability** while maintaining the seven established harnesses (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`). Adding more built-in harnesses and allowing user-registered custom harnesses are planned for revisit **after `1.0.0`**.
 
-**v0.7.0** adds an opt-in board route so boxed agents can claim and update work through a local MCP service. Local project coordination needs this route, so it comes before the macOS pilot.
+The board route shipped in `v0.7.0`. In `v0.7.1`, Docker Desktop endpoints can use `host.docker.internal`; the gateway connects through that alias, sends a loopback HTTP `Host` header, and keeps the configured hostname for HTTPS verification. On the native Linux pilot, configure the Docker bridge address instead.
 
-**v1.0.0** is the target for the macOS pilot.
+**`v1.0.0`** is the target for the macOS pilot.
 
 ---
 
@@ -35,16 +38,19 @@ Before `1.0.0`, the priority is strengthening the **`ezbx` runtime, platform sup
 
 ### Platform Coverage
 
-Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies text completions for all seven on Ubuntu 24.04 and 26.04 amd64 with a fake model server. Broader Linux verification remains open. The macOS pilot is planned for v1.0.0. [Platform scope](Getting-Started#native-linux-pilot)
+Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies text completions for all seven on Ubuntu 24.04 and 26.04 `amd64` with a fake model server. Broader Linux verification remains open. The macOS pilot is planned for `v1.0.0`. [Platform scope](Getting-Started#native-linux-pilot)
 
 ### Cloud API Keys Through the Gateway *(Design Decision 8)*
+
 Let harnesses inside the box talk to cloud providers (such as Anthropic, OpenAI, OpenRouter, and others) through dedicated reverse routes on the gateway—similar to the local model route—where the gateway injects the API key and forwards only to that provider's fixed host. The box itself never sees the real key.
+
 - *(Covers API-key providers first; OAuth/account logins that refresh tokens on their own remain a separate future case.)*
 
 ### Everyday UX, Distribution & Gateway Polish
+
 - **`ezbx init --here` (`ezbx.local.toml`):** Keep a local config next to a repo checkout (gitignored by default).
 - **`pip` and `venv` in `catalog/`:** Add real `pip` / `venv` support so `python-ml` can install Python packages inside the box out of the box.
-- **Winget listing:** The initial package submission is in review. A version update is deferred until `1.0.0`. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/486841)
+- **Winget listing:** The initial submission closed without merging. Revisit the package listing and version update at `1.0.0`. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/486841)
 - **Richer LM Studio model facts:** Read `capabilities.vision` and `loaded_instances` from LM Studio's API.
 
 ---

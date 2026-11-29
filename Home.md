@@ -2,7 +2,7 @@
 
 **ezbx** runs AI coding and assistant tools inside an isolated Docker **container** (a lightweight, sealed-off Linux environment), while your AI model server keeps running on your own computer with full access to your GPU.
 
-> **Current release (`v0.6.1`):** Windows 11 with Docker Desktop (Engine 28+) is verified across all seven harnesses. The native Linux pilot covers Ubuntu 24.04 `amd64` with local Docker Engine, Pi, OpenCode, and a fake model server. The release adds first-run recovery guidance and a separate gateway activity stream alongside lifecycle events. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v0.6.1)
+> **Current release (`v0.7.1`):** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers Ubuntu 24.04 and 26.04 `amd64`, with text completions for all seven harnesses and a fake model server. The board route supports Docker Desktop's `host.docker.internal` alias while preserving HTTPS hostname verification. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v0.7.1)
 
 ---
 
@@ -57,4 +57,4 @@ ezbx shell pi
 
 ### Maintenance & Planning
 - **[Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)** — `ezbx admin shell`, `ezbx reset` backups, `ezbx destroy`, `ezbx doctor`, and common fixes.
-- **[Roadmap & Ideas](Roadmap)** — What shipped through `v0.6.1`, priorities before `1.0.0`, and longer-term ideas.
+- **[Roadmap & Ideas](Roadmap)** — What shipped through `v0.7.1`, priorities before `1.0.0`, and longer-term ideas.
