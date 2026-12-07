@@ -58,7 +58,7 @@ ezbx doctor [--config FILE] [--box NAME] [--json]
 ```
 
 Reports health and recovery steps. Before the first start, it can identify a missing or mismatched image and give the build command for the selected box.
-1. **Docker** is running and is Engine **28 or later**.
+1. **Docker** is running and is Engine **28 or later**, and every harness in the box runs on its CPU architecture *(`v0.8.0`)*.
 2. **Model server** check against the configured `[engine].url` and the gateway’s upstream. A box configured for `airgap` skips model-server contact.
 3. **Networks:** `inside` is `--internal` with `gateway_mode_ipv4=isolated` and IPv6 off; `outside` exists and is not internal.
 4. **Gateway:** healthy, non-root, no capabilities, `no-new-privileges`, read-only root filesystem, attached to both networks, no public or admin ports published, no engine key in container env.

@@ -1,6 +1,6 @@
 # Threat Model & Isolation Testing
 
-This page summarizes the boundaries and residual risks of `ezbx v0.7.1`. The verification record covers Windows 11 with Docker Desktop and the native Ubuntu pilot; it does not imply that every host configuration has been tested.
+This page summarizes the boundaries and residual risks of `ezbx v0.8.0`. The verification record covers Windows 11 with Docker Desktop and the native Ubuntu pilot; it does not imply that every host configuration has been tested.
 
 > **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
 
@@ -62,5 +62,9 @@ The Windows Docker Desktop fixture passed for Pi and OpenCode. Both also passed 
 ### v0.7.1 Acceptance
 
 The release regression checked the Docker Desktop board endpoint through `host.docker.internal`; the stub accepted requests only with the expected loopback `Host` header. The Pi fixture passed with a fake model engine and stub board, including doctor checks, event replay, airgap refusal, and cleanup. Native Ubuntu pilot jobs cover all seven harnesses on Ubuntu 24.04 and 26.04 `amd64`; the Linux release archive also passed Pi acceptance before publication. See the [Go tests](https://github.com/OranjSvensk/ezbx/actions/workflows/go.yml), [Linux pilot](https://github.com/OranjSvensk/ezbx/actions/workflows/linux-pilot.yml), [privacy scan](https://github.com/OranjSvensk/ezbx/actions/workflows/privacy-scan.yml), and [v0.7.1 release](https://github.com/OranjSvensk/ezbx/releases/tag/v0.7.1).
+
+### v0.8.0 Acceptance
+
+All sixteen [Linux pilot jobs](https://github.com/OranjSvensk/ezbx/actions/runs/47729489164) passed: the fourteen `amd64` jobs, and Pi and OpenClaw on Ubuntu 24.04 `arm64` (Docker Engine 28.0.4). Both `arm64` harnesses returned the fake engine's reply through the gateway. The `arm64` Pi job also checked that `ezbx build` refuses a box with an `amd64`-only harness before building any image. Go tests cover log rotation (including a failed move on Windows) and the request queue (turn order, the 64-request waiting limit, clients that leave while waiting, and airgap ending waiting requests). The Linux release archive passed Pi acceptance before publication. [v0.8.0 release](https://github.com/OranjSvensk/ezbx/releases/tag/v0.8.0)
 
 To report a security issue, see [SECURITY.md](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md).

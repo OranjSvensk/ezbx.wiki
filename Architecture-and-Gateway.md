@@ -67,8 +67,15 @@ The gateway exposes one stable endpoint to every harness inside the box:
 ## Gateway Request Log
 
 When `[gateway].log` is `true` (the default), the gateway writes one JSON object per line to `state/<box>/logs/gateway.log`:
-- **Recorded:** timestamp, request ID, route (`model`, `proxy`, `admin`), method/path or host:port, engine, model, HTTP status, latency (`ms` and `ttfb_ms`), `tokens_in` / `tokens_out` *(new in `v0.4.0`: read from JSON bodies up to 4 MiB or SSE `data:` lines up to 1 MiB, in OpenAI or Anthropic format)*, whether a proxy/airgap request was `blocked` and why (`network_airgap`, `network_off`, `not_on_allowlist`, `local_address`, `port_not_allowed`), `doctor: true` for `ezbx doctor` probes, and early ends (`client_gone`, `engine_idle`, `network_tightened`).
+- **Recorded:** timestamp, request ID, route (`model`, `proxy`, `admin`), method/path or host:port, engine, model, HTTP status, latency (`ms` and `ttfb_ms`), `tokens_in` / `tokens_out` *(new in `v0.4.0`: read from JSON bodies up to 4 MiB or SSE `data:` lines up to 1 MiB, in OpenAI or Anthropic format)*, whether a proxy/airgap request was `blocked` and why (`network_airgap`, `network_off`, `not_on_allowlist`, `local_address`, `port_not_allowed`), `doctor: true` for `ezbx doctor` probes, `queue_ms` when a request waited for a turn *(`v0.8.0`)*, and early ends (`client_gone`, `engine_idle`, `network_tightened`).
 - **Never recorded:** prompts, model replies, API keys, or the admin token.
+- **Rotation (`v0.8.0`):** When the next line would take the log past 10 MB, it is moved to `gateway.log.1`, replacing any older one, so a box's log stays near 20 MB at most. Lines are never split. If the move fails (on Windows another program may hold the file briefly), the gateway keeps writing and tries again after another 1 MB. `ezbx net` reads both files.
+
+---
+
+## Gateway Request Queue
+
+With `[gateway] max_model_requests = N` *(new in `v0.8.0`)*, the gateway sends at most `N` model requests to the server at once. Every `POST` on the model route counts except `/v1/messages/count_tokens`; the model list never waits. Requests wait after their body is read and get turns in arrival order. Up to 64 can wait; past that the gateway answers `503` `gateway_busy` with `Retry-After: 1`. A client that leaves while waiting never reaches the engine, and switching to `airgap` ends waiting requests too. The limit is per box, since each box has its own gateway.
 
 ---
 
@@ -80,4 +87,4 @@ When `[gateway].log` is `true` (the default), the gateway writes one JSON object
 
 Items noted in the design docs for later versions:
 - Per-provider reverse routes for cloud API keys (Design Decision 8)
-- Log rotation by size and an opt-in debugging switch for request payloads
+- An opt-in debugging switch for request payloads

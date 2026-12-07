@@ -71,7 +71,8 @@ api     = "auto"                  # auto | openai | lmstudio | anthropic
 # name       = "Big model"
 
 [gateway]
-log = true                        # write JSON request log to state/<box>/logs/gateway.log
+log = true                        # write JSON request log to state/<box>/logs/gateway.log (rotated at 10 MB)
+# max_model_requests = 1          # model requests each box sends at once; the rest wait (0: no limit)
 ```
 
 ---
@@ -127,3 +128,4 @@ Optional per-model metadata for facts that local servers don't report (use the m
 
 ### `[gateway]`
 - `log`: Defaults to `true`. Controls the host’s `logs/gateway.log` and the separate gateway activity journal. Recreate the box after changing this setting. With `false`, `ezbx events --jsonl --gateway` reports that gateway events are disabled. The lifecycle journal remains available. [Gateway activity](Runtime-Contract#gateway-activity)
+- `max_model_requests` *(new in `v0.8.0`)*: Defaults to `0` (no limit); at most `64`. How many model requests the box's gateway sends to the model server at once; the rest wait their turn in arrival order. The limit is per box, so two boxes can still reach the same server at the same time. Recreate the box (`ezbx down`, then `ezbx up`) after changing it. [Request queue](Architecture-and-Gateway#gateway-request-queue)

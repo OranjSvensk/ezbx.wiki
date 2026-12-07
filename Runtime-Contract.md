@@ -28,15 +28,16 @@ ezbx version --json
 ```json
 {
   "ok": true,
-  "version": "0.6.1",
+  "version": "0.8.0",
   "contractVersion": 1,
-  "features": ["events-jsonl", "gateway-events-jsonl", "lifecycle-v1", "net-four-modes", "readonly-masks", "status-v1"],
+  "features": ["board-route", "events-jsonl", "gateway-events-jsonl", "gateway-queue", "lifecycle-v1", "net-four-modes", "readonly-masks", "status-v1"],
   "platform": "windows/amd64"
 }
 ```
 
 - Require exact `contractVersion === 1` and verify the features you rely on are present.
 - Check `events-jsonl` for lifecycle streaming and `gateway-events-jsonl` for the gateway stream.
+- Check `gateway-queue` before relying on `[gateway] max_model_requests` (new in `v0.8.0`).
 
 ---
 
@@ -109,11 +110,11 @@ Exit codes: `0` on success, `2` for `invalid_args`, `1` for all other errors.
 
 | Event | Data |
 |---|---|
-| `gateway.request` | `requestId`, known API `endpoint` or `other`, `status`, `durationMs`, and optional `tokensIn`, `tokensOut`, `end`, `closed`, or `reason`. |
+| `gateway.request` | `requestId`, known API `endpoint` or `other`, `status`, `durationMs`, and optional `tokensIn`, `tokensOut`, `queueMs` (time spent waiting for a turn, `v0.8.0`), `end`, `closed`, or `reason`. |
 | `gateway.blocked_host` | `requestId`, normalized `host`, `status`, `reason`, and `doctor: true` when the probe marker was present. |
 
 - Gateway replay keeps up to 256 records per box. Track its reconnect timestamp independently of lifecycle replay. Stop keeps the records and destroy removes them.
 - Rebuild and recreate boxes started with an older gateway. With `[gateway] log = false`, the stream reports that gateway events are disabled. Recreate the box after changing the logging setting.
 - Events omit prompts, replies, keys, model IDs, arbitrary request paths, and query strings.
 
-See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v0.7.1/docs/runtime-contract.md#gateway-activity).
+See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v0.8.0/docs/runtime-contract.md#gateway-activity).

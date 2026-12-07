@@ -2,7 +2,7 @@
 
 This guide walks you through installing `ezbx`, setting up your first sandboxed box with `ezbx init`, running an AI harness inside it, undoing workspace changes, and keeping everything healthy.
 
-> **Platform scope for `v0.7.1`:** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers text completions for all seven on Ubuntu 24.04 and 26.04 `amd64` with a fake model server. Other Linux configurations and macOS builds are experimental; the macOS pilot is planned for `1.0.0`.
+> **Platform scope for `v0.8.0`:** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers text completions for all seven on Ubuntu 24.04 and 26.04 `amd64`, and for Pi and OpenClaw on Ubuntu 24.04 `arm64`, with a fake model server. Other Linux configurations and macOS builds are experimental; the macOS pilot is planned for `1.0.0`.
 
 ---
 
@@ -21,14 +21,15 @@ Before you start, you need three things on your computer:
 - Use a local rootful Docker Engine with rootless mode and user namespace remapping disabled. Run `ezbx` as a regular account that can access Docker.
 - Choose a workspace writable by container UID 1000. On the host, use a suitable directory permission or a targeted access control entry. `ezbx` leaves the host workspace owner and mode as they are.
 - For model-enabled boxes, use a model-server address reachable from both the host and Docker bridge as `[engine].url`. Docker Desktop’s host aliases and a server bound only to loopback are specific to the Desktop setup.
+- On an `arm64` Docker engine, only Pi and OpenClaw have pinned installs that run there. `ezbx build` and `ezbx doctor` refuse the other five and name the harnesses you can keep.
 
-See the [native Linux setup](https://github.com/OranjSvensk/ezbx/blob/v0.7.1/docs/getting-started.md#native-linux-pilot) and [isolation results](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests).
+See the [native Linux setup](https://github.com/OranjSvensk/ezbx/blob/v0.8.0/docs/getting-started.md#native-linux-pilot) and [isolation results](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests).
 
 ---
 
 ## 2. Install ezbx
 
-Install `v0.7.1` from the release archives or with the exact Go command below. Scoop tracks the package version in its bucket.
+Install `v0.8.0` from the release archives or with the exact Go command below. Scoop tracks the package version in its bucket.
 
 ### Scoop (Windows)
 ```text
@@ -46,7 +47,7 @@ Winget is not currently available. The initial package submission closed without
 
 ### Go `install` or Source Build (Go 1.27+)
 ```text
-go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.7.1
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v0.8.0
 ```
 Or from a local clone:
 ```text
