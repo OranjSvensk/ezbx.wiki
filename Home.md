@@ -2,7 +2,7 @@
 
 **ezbx** runs AI coding and assistant tools inside an isolated Docker **container** (a lightweight, sealed-off Linux environment), while your AI model server keeps running on your own computer with full access to your GPU.
 
-> **Current release (`v0.8.0`):** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers Ubuntu 24.04 and 26.04 `amd64` for all seven harnesses, and now Ubuntu 24.04 `arm64` for Pi and OpenClaw, with a fake model server. Gateway logs rotate at 10 MB, and an optional per-box limit makes extra model requests wait their turn. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v0.8.0)
+> **Current release (`v1.0.0`):** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers all seven on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, with a fake model server. The runtime contract is stable for every `1.x` release, model server keys are tested on native Linux, and `ezbx` has no third-party dependencies. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.0)
 
 ---
 
@@ -57,4 +57,4 @@ ezbx shell pi
 
 ### Maintenance & Planning
 - **[Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)** — `ezbx admin shell`, `ezbx reset` backups, `ezbx destroy`, `ezbx doctor`, and common fixes.
-- **[Roadmap & Ideas](Roadmap)** — What shipped through `v0.8.0`, priorities before `1.0.0`, and longer-term ideas.
+- **[Roadmap & Ideas](Roadmap)** — What shipped through `v1.0.0`, what comes next, and longer-term ideas.

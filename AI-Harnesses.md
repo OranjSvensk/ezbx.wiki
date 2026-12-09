@@ -2,13 +2,13 @@
 
 In `ezbx`, a **harness** is an AI coding CLI or assistant tool that runs inside the sandboxed box. All seven supported harnesses are pinned in `ezbx.lock` and verified end to end on Windows 11 with Docker Desktop against both a fake engine and a real local reasoning model.
 
-All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot using a fake model server. Pi and OpenClaw are also covered on Ubuntu 24.04 `arm64`. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
+All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot and the Ubuntu 24.04 `arm64` pilot, using a fake model server. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
 
-> **Pre-`1.0.0` focus:** Before `1.0.0`, development is focused on the `ezbx` runtime, platform support, and maintaining these seven established harnesses. New built-in harnesses and user-registered custom harnesses are planned for revisit after `1.0.0`.
+> **Through `1.0.0`:** development focused on the `ezbx` runtime, platform support, and maintaining these seven established harnesses. New built-in harnesses and user-registered custom harnesses are next on the roadmap.
 
 ---
 
-## Supported Harnesses (`v0.8.0`)
+## Supported Harnesses (`v1.0.0`)
 
 | ID | Name | Kind | Pinned Version | Required Tools | Autonomy Flag (Inside Box) |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot usin
 
 > **Only what you pick is installed:** Your `harnesses` list in `ezbx.toml` controls what goes into your box image. A box with only Pi + `pack:coding` is ~726 MB; all seven harnesses with no extra packs is ~4.28 GB.
 
-> **CPU architecture (`v0.8.0`):** Each harness manifest lists the architectures its pinned install runs on. Pi and OpenClaw run on `amd64` and `arm64`; the other five pin x86-64 programs or wheels and run on `amd64` only. On an `arm64` Docker engine, `ezbx build` refuses a box that lists one of them, and `ezbx doctor` reports it as the "harnesses run on this CPU" check.
+> **CPU architecture (`v1.0.0`):** All seven harnesses run on `amd64` and `arm64`. Each lockfile pins both platform builds side by side (Hermes's lock holds `aarch64` wheel hashes too), and the build installs the one for the Docker engine's CPU. Each manifest still lists its architectures, so `ezbx build` and the doctor's "harnesses run on this CPU" check refuse clearly if a future harness supports fewer.
 
 ### Adding or Removing Harnesses (`ezbx harness`)
 Since `v0.4.0`, you can inspect and update a box's harnesses from the CLI:

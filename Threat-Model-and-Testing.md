@@ -1,6 +1,6 @@
 # Threat Model & Isolation Testing
 
-This page summarizes the boundaries and residual risks of `ezbx v0.8.0`. The verification record covers Windows 11 with Docker Desktop and the native Ubuntu pilot; it does not imply that every host configuration has been tested.
+This page summarizes the boundaries and residual risks of `ezbx v1.0.0`. The verification record covers Windows 11 with Docker Desktop and the native Ubuntu pilot; it does not imply that every host configuration has been tested.
 
 > **Core assumption:** Assume the agent may misbehave—due to a bad model response, a prompt injection inside a web page or file it reads, or a compromised dependency—and strictly limit what it can touch.
 
@@ -37,7 +37,7 @@ This page summarizes the boundaries and residual risks of `ezbx v0.8.0`. The ver
 - Malware or another user already running under your Windows account (anyone running as you can control Docker and read the state folder).
 - Attacks against your inference engine through model weights/files you load.
 - Multi-user/shared machines (`ezbx` is designed for a single-user workstation).
-- Linux configurations outside the Ubuntu 24.04 and 26.04 `amd64` pilot, including rootless and user-namespace-remapped Docker, and macOS. The pilot uses local rootful Docker. The macOS pilot is planned for `1.0.0`.
+- Linux configurations outside the Ubuntu 24.04 and 26.04 `amd64` and Ubuntu 24.04 `arm64` pilot, including rootless and user-namespace-remapped Docker, Docker Desktop for Linux, SELinux-enforcing hosts, and macOS. The pilot uses local rootful Docker. The macOS pilot comes after `1.0.0`.
 
 ---
 
@@ -66,5 +66,9 @@ The release regression checked the Docker Desktop board endpoint through `host.d
 ### v0.8.0 Acceptance
 
 All sixteen [Linux pilot jobs](https://github.com/OranjSvensk/ezbx/actions/runs/47729489164) passed: the fourteen `amd64` jobs, and Pi and OpenClaw on Ubuntu 24.04 `arm64` (Docker Engine 28.0.4). Both `arm64` harnesses returned the fake engine's reply through the gateway. The `arm64` Pi job also checked that `ezbx build` refuses a box with an `amd64`-only harness before building any image. Go tests cover log rotation (including a failed move on Windows) and the request queue (turn order, the 64-request waiting limit, clients that leave while waiting, and airgap ending waiting requests). The Linux release archive passed Pi acceptance before publication. [v0.8.0 release](https://github.com/OranjSvensk/ezbx/releases/tag/v0.8.0)
+
+### v1.0.0 Acceptance
+
+All 21 [Linux pilot jobs](https://github.com/OranjSvensk/ezbx/actions/runs/48213174172) passed on the release commit: all seven harnesses on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, each returning the fake engine's reply through the gateway. Before tagging, the Windows Docker Desktop Pi fixture passed: 32 doctor checks with none failed, a completion through the gateway, lifecycle and gateway event replay, isolation, engine-free airgap startup, and doctor recovery of a stopped box. A keyed llama.cpp server was tested on native Docker Engine, including a key file ending in a line break and a refused key. The new TOML parser passes the official toml-test suite for TOML 1.1 and was fuzzed against the library it replaced. The Linux release archive passed Pi acceptance before publication. [v1.0.0 release](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.0)
 
 To report a security issue, see [SECURITY.md](https://github.com/OranjSvensk/ezbx/blob/main/SECURITY.md).

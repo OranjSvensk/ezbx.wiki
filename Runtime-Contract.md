@@ -1,6 +1,6 @@
 # Runtime Contract (`--json`)
 
-> **Current contract version: 1.** Lifecycle and exec commands use `--json`. `events --jsonl` follows lifecycle activity, and `events --jsonl --gateway` follows model request outcomes and blocked proxy hosts.
+> **Current contract version: 1, stable for every `1.x` release.** Lifecycle and exec commands use `--json`. `events --jsonl` follows lifecycle activity, and `events --jsonl --gateway` follows model request outcomes and blocked proxy hosts.
 
 The **runtime contract** is the stable CLI and JSON interface for desktop apps, scripts, and orchestration tools that drive `ezbx` as a subprocess. `ezbx` handles container isolation, gateway routing, network enforcement, and snapshots; the caller manages Git worktrees, prompts, and approvals.
 
@@ -28,16 +28,18 @@ ezbx version --json
 ```json
 {
   "ok": true,
-  "version": "0.8.0",
+  "version": "1.0.0",
   "contractVersion": 1,
-  "features": ["board-route", "events-jsonl", "gateway-events-jsonl", "gateway-queue", "lifecycle-v1", "net-four-modes", "readonly-masks", "status-v1"],
+  "features": ["board-route", "error-codes-v2", "events-jsonl", "gateway-events-jsonl", "gateway-queue", "lifecycle-v1", "net-four-modes", "readonly-masks", "status-v1"],
   "platform": "windows/amd64"
 }
 ```
 
 - Require exact `contractVersion === 1` and verify the features you rely on are present.
 - Check `events-jsonl` for lifecycle streaming and `gateway-events-jsonl` for the gateway stream.
-- Check `gateway-queue` before relying on `[gateway] max_model_requests` (new in `v0.8.0`).
+- Check `gateway-queue` before relying on `[gateway] max_model_requests` (since `v0.8.0`).
+- Check `error-codes-v2` before relying on the specific config and model server error codes (since `v1.0.0`).
+- Pin a tested minimum and the next major version, for example `>=1.0.0 <2.0.0`. Every release since `0.4.0` speaks contract version 1.
 
 ---
 
@@ -60,6 +62,7 @@ Every command accepts `--box NAME` (optional with one box in `ezbx.toml`; **requ
 ### `ezbx exec` Guardrails
 - `--timeout` wraps the command with `timeout` **inside the box** (with a 5-second kill grace), so timed-out processes don't linger inside the container. On timeout, `ok` is `false`, `error.code` is `"timeout"`, and partial `data` includes `"timedOut": true`.
 - `--env` accepts plain variables only: proxy variables, `HOME`, `PATH`, `USER`, and names containing `KEY`, `TOKEN`, `SECRET`, or `PASSWORD` are refused (`invalid_args`).
+- Passes stdin through to the command. A tool that reads stdin until it ends (such as `pi -p`) waits until `--timeout` if stdin stays open, so give `</dev/null` (or close stdin) when there's no input.
 - Runs the same pre-session check on read-only folders as `ezbx shell`: a newly added secret file on the host stops `exec` until you restart the box.
 
 ---
@@ -92,7 +95,27 @@ Exit codes: `0` on success, `2` for `invalid_args`, `1` for all other errors.
 | `docker_unavailable` | Docker does not answer, or is older than Engine 28 |
 | `image_mismatch` | Required image isn't built or doesn't match current `ezbx.toml` inputs (`ezbx build`) |
 | `timeout` | `ezbx exec --timeout` stopped the command, or a step timed out |
+| `config_invalid` | `ezbx.toml` is missing, can't be read, isn't valid TOML, has a setting `ezbx` refuses, or names no model server (`error-codes-v2`) |
+| `engine_unavailable` | Nothing answered at `[engine].url` with the API kind asked for: start the model server, or fix the address (`error-codes-v2`) |
+| `engine_key_missing` | The model server wants a key, and `[engine] key_env` is missing or names a variable that is empty, not set, or can't hold a working key (`error-codes-v2`) |
+| `engine_key_refused` | The model server refused the key in the variable `key_env` names (`error-codes-v2`) |
 | `internal_error` | Any other failure (details in `error.message`) |
+
+Releases before `1.0.0` report the four `error-codes-v2` failures as `internal_error`. Read any code you don't know as `internal_error`.
+
+---
+
+## Stability in `1.x`
+
+Contract version 1 holds for every `1.x` release.
+
+- **Stays the same:** commands, their flags and what they do; the JSON envelope and every documented field in `data` and in events; exit codes; error codes, event names, feature names, and the four network mode words.
+- **May be added:** new commands, optional flags, fields, event types, error codes, and feature names. Anything a caller might rely on is announced by a new name in `features`.
+- **Not part of the contract:** the wording of `error.message` and stderr, output without `--json`, the order of keys in JSON, and `ezbx`'s own files on disk.
+- **Callers** ignore fields, event types and features they don't know, and check `features` rather than version numbers.
+- **Breaking changes** need contract version 2, which only comes with `ezbx` `2.0.0`. Anything to be removed is marked deprecated first and keeps working for the rest of `1.x`.
+
+Full rules: [section 5 of the runtime contract](https://github.com/OranjSvensk/ezbx/blob/v1.0.0/docs/runtime-contract.md#5-stability-in-1x).
 
 ---
 
@@ -117,4 +140,4 @@ Exit codes: `0` on success, `2` for `invalid_args`, `1` for all other errors.
 - Rebuild and recreate boxes started with an older gateway. With `[gateway] log = false`, the stream reports that gateway events are disabled. Recreate the box after changing the logging setting.
 - Events omit prompts, replies, keys, model IDs, arbitrary request paths, and query strings.
 
-See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v0.8.0/docs/runtime-contract.md#gateway-activity).
+See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v1.0.0/docs/runtime-contract.md#gateway-activity).
