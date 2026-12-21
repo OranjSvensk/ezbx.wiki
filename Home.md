@@ -2,9 +2,13 @@
 
 **ezbx** runs AI coding and assistant tools inside an isolated Docker **container** (a lightweight, sealed-off Linux environment), while your AI model server keeps running on your own computer with full access to your GPU.
 
-> **Current release (`v1.0.0`):** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers all seven on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, with a fake model server. The runtime contract is stable for every `1.x` release, model server keys are tested on native Linux, and `ezbx` has no third-party dependencies. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.0)
+> **Current release (`v1.0.2`):** Windows 11 with Docker Desktop is verified across all seven harnesses. The native Linux pilot covers all seven on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, with a fake model server. The runtime contract is stable for every `1.x` release, model server keys are tested on native Linux, and `ezbx` has no third-party Go modules. [Release notes](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.2)
 
 ---
+
+## New in v1.0.2
+
+[Prepare a box update](AI-Harnesses#update-a-box) without interrupting a session, or [stream a Hermes reply](AI-Harnesses#stream-a-reply) through the local gateway. The [release archives](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.2) include Windows, Linux and macOS binaries for amd64 and arm64.
 
 ## Why ezbx?
 
@@ -14,7 +18,7 @@ Running AI agents directly on your computer gives them access to all your files,
 - **The work stays in the box.** The agent runs as an unprivileged user inside a container and can only edit the one **workspace** folder you pick.
 - **One stable gateway in between.** A small gateway container sits between the box and your PC. If you switch model servers or ports, you update one setting instead of reconfiguring every agent tool.
 - **Internet off by default.** A switch controls whether the agent has no model or internet (`airgap`), only the local model (`off`), access only to approved websites (`allow`), or public internet (`on`)—with your local network and computer always blocked.
-- **Automatic undo points.** Before every session, ezbx snapshots your workspace outside the container so you can inspect diffs (`ezbx review --diff`) and undo changes (`ezbx rewind`).
+- **Automatic undo points.** By default, `ezbx shell` snapshots your workspace outside the container so you can inspect diffs (`ezbx review --diff`) and undo changes (`ezbx rewind`).
 - **Root stays with you.** The agent can never become administrator inside its box or install OS packages on its own.
 
 ---
@@ -22,9 +26,8 @@ Running AI agents directly on your computer gives them access to all your files,
 ## Quick Start
 
 ```text
-# 1. Install on Windows (for the exact release, see Getting Started)
-scoop bucket add ezbx https://github.com/OranjSvensk/scoop-bucket
-scoop install ezbx
+# 1. Install with Go 1.27+ or use the release archive above
+go install github.com/OranjSvensk/ezbx/cmd/ezbx@v1.0.2
 
 # 2. Check the version, run guided setup, and open Pi in your sandbox
 ezbx --version
@@ -57,4 +60,4 @@ ezbx shell pi
 
 ### Maintenance & Planning
 - **[Admin Shell, Reset & Troubleshooting](Admin-and-Troubleshooting)** — `ezbx admin shell`, `ezbx reset` backups, `ezbx destroy`, `ezbx doctor`, and common fixes.
-- **[Roadmap & Ideas](Roadmap)** — What shipped through `v1.0.0`, what comes next, and longer-term ideas.
+- **[Roadmap & Ideas](Roadmap)** — What shipped through `v1.0.2`, what comes next, and longer-term ideas.

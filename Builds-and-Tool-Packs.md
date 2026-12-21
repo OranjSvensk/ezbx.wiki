@@ -32,11 +32,11 @@ Every image is tagged with the first 12 hex characters of a SHA-256 hash of its 
 
 | Layer | How It Is Pinned |
 |---|---|
-| **Base images** | `golang:1.27.4@sha256:...` and `node:24.22.3-bookworm-slim@sha256:...` pinned by exact digest. |
+| **Base images** | `golang:1.27.4@sha256:...` `node:24.22.3-bookworm-slim@sha256:...` and the Hermes-only Python 3.14 Bookworm image pinned by exact digest. |
 | **Debian packages** | `docker/box.Dockerfile` points `apt` at the exact dated `snapshot.debian.org` archive embedded in the Node base image (checking archive signatures). |
-| **Go modules (gateway)** | `go.sum`. |
+| **Go modules (gateway)** | The Go module has no third-party dependencies. |
 | **Node harnesses** | Exact versions + `package-lock.json` integrity hashes (`ezbx.lock` stores each lockfile's SHA-256), installed with `npm ci --ignore-scripts`. |
-| **Python harnesses (`hermes`)** | `requirements.lock` listing all 61 transitive wheels with SHA-256 hashes, installed with `pip install --no-deps --require-hashes --only-binary :all:`. |
+| **Hermes** | A disposable stage builds the wheel from pinned source offline. A separate offline stage installs 78 SHA-256-locked wheels with `--no-index --require-hashes --only-binary=:all:`. The private Python runtime leaves the shared Debian Python tool unchanged. |
 
 ---
 

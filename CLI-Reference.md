@@ -83,15 +83,18 @@ ezbx exec [--box NAME] [--config FILE] [--cwd DIR] [--timeout 10m] [--env NAME=V
 - Runs the same pre-session read-only secret-file check as `ezbx shell`. See [Runtime Contract (`--json`)](Runtime-Contract) for `--json` output details.
 
 ### `ezbx harness`
-*(New in `v0.4.0`)* Lists verified harnesses or adds/removes harnesses for a box in `ezbx.toml`.
+List harnesses, change box membership, check upstream versions or prepare a box update.
 
 ```text
+ezbx harness updates [ID...] [--json]
+ezbx harness update --box NAME [--config FILE]
 ezbx harness list [--box NAME] [--config FILE] [--json]
 ezbx harness add ID... [--box NAME] [--config FILE]
 ezbx harness remove ID... [--box NAME] [--config FILE]
 ```
 - Refuses to remove the last harness from a box.
-- Changes take effect after running `ezbx build`, `ezbx down`, and `ezbx up`.
+- `updates` compares bundled versions with upstream releases without installing anything.
+- `update` prepares images with the installed CLI's pins for all selected harnesses in one box. Finish active sessions, then run `ezbx down --box NAME` and `ezbx up --box NAME` to switch. [Update a box](AI-Harnesses#update-a-box)
 
 ---
 

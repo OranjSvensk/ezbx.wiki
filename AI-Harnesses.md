@@ -4,11 +4,11 @@ In `ezbx`, a **harness** is an AI coding CLI or assistant tool that runs inside 
 
 All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot and the Ubuntu 24.04 `arm64` pilot, using a fake model server. [Verification scope](Threat-Model-and-Testing#summary-of-live-verification--isolation-tests)
 
-> **Through `1.0.0`:** development focused on the `ezbx` runtime, platform support, and maintaining these seven established harnesses. New built-in harnesses and user-registered custom harnesses are next on the roadmap.
+> See the [v1.0.2 lockfile](https://github.com/OranjSvensk/ezbx/blob/v1.0.2/ezbx.lock) for all bundled versions.
 
 ---
 
-## Supported Harnesses (`v1.0.0`)
+## Supported Harnesses (`v1.0.2`)
 
 | ID | Name | Kind | Pinned Version | Required Tools | Autonomy Flag (Inside Box) |
 |---|---|---|---|---|---|
@@ -17,12 +17,12 @@ All seven harnesses are covered by the Ubuntu 24.04 and 26.04 `amd64` pilot and 
 | `omp` | oh-my-pi | Coding | `19.1.0` | `fd`, `ripgrep` | *(none needed)* |
 | `codex` | Codex CLI | Coding | `0.171.0` | `ripgrep` | `--dangerously-bypass-approvals-and-sandbox` |
 | `claude` | Claude Code | Coding | `2.1.330` | `ripgrep` | `--dangerously-skip-permissions` |
-| `hermes` | Hermes Agent | Assistant | `0.19.0` | `python3`, `ripgrep` | `--yolo` |
+| `hermes` | Hermes Agent | Assistant | `1.0.8` | `python3`, `ripgrep` | `--yolo` |
 | `openclaw` | OpenClaw | Assistant | `2026.11.6` | `ripgrep` | Configured in `~/.openclaw/openclaw.json` |
 
-> **Only what you pick is installed:** Your `harnesses` list in `ezbx.toml` controls what goes into your box image. A box with only Pi + `pack:coding` is ~726 MB; all seven harnesses with no extra packs is ~4.28 GB.
+The `harnesses` list in `ezbx.toml` controls which tools go into the box image.
 
-> **CPU architecture (`v1.0.0`):** All seven harnesses run on `amd64` and `arm64`. Each lockfile pins both platform builds side by side (Hermes's lock holds `aarch64` wheel hashes too), and the build installs the one for the Docker engine's CPU. Each manifest still lists its architectures, so `ezbx build` and the doctor's "harnesses run on this CPU" check refuse clearly if a future harness supports fewer.
+> **CPU architecture (`v1.0.2`):** All seven harnesses run on `amd64` and `arm64`. Each lockfile pins both platform builds side by side (Hermes's lock holds `aarch64` wheel hashes too), and the build installs the one for the Docker engine's CPU. Each manifest still lists its architectures, so `ezbx build` and the doctor's "harnesses run on this CPU" check refuse clearly if a future harness supports fewer.
 
 ### Adding or Removing Harnesses (`ezbx harness`)
 Since `v0.4.0`, you can inspect and update a box's harnesses from the CLI:
@@ -34,6 +34,21 @@ ezbx harness remove claude [--box NAME]
 Every box keeps at least one harness. After changing harnesses, rebuild and recreate the box: `ezbx build`, `ezbx down`, `ezbx up`.
 
 ---
+
+## Update a box
+
+Run `ezbx harness updates` to compare the installed CLI's pins with npm and the Hermes GitHub release feed. Use `ezbx harness updates hermes codex --json` to check specific harnesses. This report leaves boxes untouched and cannot tell you which image is running.
+
+After [installing a new ezbx release](Getting-Started), substitute your box name for `NAME`. The first command prepares images using the reviewed pins for **all harnesses selected in that box**. It uses the same build as `ezbx build --box NAME`. You can keep working while it builds.
+
+```sh
+ezbx harness update --box NAME
+# Finish active sessions before switching images.
+ezbx down --box NAME
+ezbx up --box NAME
+```
+
+A newer upstream version can appear in the report before ezbx includes it. See the [review workflow](https://github.com/OranjSvensk/ezbx/blob/v1.0.2/docs/harness-updates.md).
 
 ## Harness Details & Generated Configs
 
@@ -74,10 +89,22 @@ When `[engine].default_model` is set in `ezbx.toml`, all seven harnesses select 
 - **Launch:** `ezbx shell claude -- --dangerously-skip-permissions`
 
 ### Hermes Agent (`hermes`)
-- **Package:** `hermes-agent@0.19.0` (Python), installed from `requirements.lock` (61 wheels pinned by SHA-256 hash using `pip install --no-deps --require-hashes --only-binary :all:`).
+- The GitHub release tag is `v1.0.8`. Its wheel reports `hermes-agent 1.0.6`. Hermes uses private CPython 3.14.11 with 78 hash-locked wheels per architecture.
 - **Generated file:** `~/.hermes/config.yaml` (YAML).
 - **Offline behavior:** Sets `HERMES_DISABLE_LAZY_INSTALLS=1`, `HERMES_SKIP_NODE_BOOTSTRAP=1`, `security.tirith_enabled: false`, and `model.context_length: 131072` (avoiding OpenRouter metadata lookups).
-- **Launch:** `ezbx shell hermes -- --yolo`
+- Run `ezbx shell hermes` for an interactive session.
+
+#### Stream a reply
+
+Use a running box with Hermes and a reachable local model. This example limits the chat to one turn and ignores project rules for the test.
+
+```sh
+ezbx exec --box NAME -- hermes chat --format stream-json --max-turns 1 --ignore-rules -q "Say hi"
+```
+
+Read one JSON object per line. The first record has type `system` and subtype `init`. Append the `text` chunks as they arrive. Check the final `result` for `exit_code` 0. The initial session ID can be empty.
+
+For live output, leave off the outer `ezbx exec --json` flag. That flag collects stdout into a single [runtime contract](Runtime-Contract) response when the command finishes.
 
 ### OpenClaw (`openclaw`)
 - **Package:** `openclaw@2026.11.6` (Node 24).

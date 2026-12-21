@@ -6,7 +6,10 @@ This page tracks what has shipped and upcoming themes for `ezbx`. Nothing beyond
 
 ## Release Milestones
 
-- **`v1.0.0`:** All seven harnesses on `arm64` (each lockfile pins both platform builds). A runtime contract stable for every `1.x` release, with the `error-codes-v2` codes for config and model server failures. Model server keys tested with a real keyed server on native Linux. `ezbx`'s own TOML 1.1, JSON and YAML handling, so it has no third-party Go modules. `EZBX_BUILD_CA` for image builds behind a proxy. Contribution guidelines, issue and PR templates, and a DCO sign-off check. A Winget package submitted. (`v0.9.0` was folded into `1.0.0`.)
+- [v1.0.2](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.2) added `ezbx harness update --box NAME` and [Hermes streaming](AI-Harnesses#stream-a-reply) with private Python 3.14.
+- [v1.0.1](https://github.com/OranjSvensk/ezbx/releases/tag/v1.0.1) introduced `ezbx harness updates` and scheduled dependency review.
+
+- **`v1.0.0`:** All seven harnesses on `arm64` (each lockfile pins both platform builds). A runtime contract stable for every `1.x` release, with the `error-codes-v2` codes for config and model server failures. Model server keys tested with a real keyed server on native Linux. `ezbx`'s own TOML 1.1, JSON and YAML handling, so it has no third-party Go modules. `EZBX_BUILD_CA` for image builds behind a proxy. Contribution guidelines, issue and PR templates, and a DCO sign-off check. A WinGet package submitted. (`v0.9.0` was folded into `1.0.0`.)
 - **`v0.8.0`:** Gateway logs rotate at 10 MB, keeping one older file. An optional `[gateway] max_model_requests` limit makes extra model requests from a box wait their turn. Harness manifests list their CPU architectures, `ezbx build` and `ezbx doctor` refuse harnesses that can't run on an `arm64` engine, and the Ubuntu pilot covers Pi and OpenClaw on `arm64`.
 - **`v0.7.1`:** Docker Desktop board endpoints may use `host.docker.internal`. The gateway sends a loopback HTTP `Host` header and retains the configured hostname for HTTPS verification.
 - **`v0.7.0`:** An opt-in per-box route to a local MCP service, with board status, doctor checks, and gateway activity events for board calls.
@@ -26,7 +29,7 @@ This page tracks what has shipped and upcoming themes for `ezbx`. Nothing beyond
 
 ---
 
-## After `1.0.0`
+## Upcoming work
 
 Up to `1.0.0`, the priority was the **`ezbx` runtime, platform support, and reliability** while maintaining the seven established harnesses (`pi`, `opencode`, `omp`, `codex`, `claude`, `hermes`, `openclaw`). Through `1.x`, the runtime contract's promises hold, and the next themes are:
 
@@ -44,7 +47,7 @@ The board route shipped in `v0.7.0`. In `v0.7.1`, Docker Desktop endpoints can u
 
 ### Platform Coverage
 
-Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies text completions for all seven on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, with a fake model server. Broader Linux verification remains open: Docker Desktop for Linux and SELinux-enforcing hosts are not yet verified with model server keys. The macOS pilot comes after `1.0.0`. [Platform scope](Getting-Started#native-linux-pilot)
+Windows 11 with Docker Desktop has end-to-end coverage for all seven harnesses. The native Ubuntu pilot verifies text completions for all seven on Ubuntu 24.04 and 26.04 `amd64` and on Ubuntu 24.04 `arm64`, with a fake model server. Broader Linux verification remains open: Docker Desktop for Linux and SELinux-enforcing hosts are not yet verified with model server keys. The macOS pilot remains pending. [Platform scope](Getting-Started#native-linux-pilot)
 
 ### Cloud API Keys Through the Gateway *(Design Decision 8)*
 
@@ -56,14 +59,14 @@ Let harnesses inside the box talk to cloud providers (such as Anthropic, OpenAI,
 
 - **`ezbx init --here` (`ezbx.local.toml`):** Keep a local config next to a repo checkout (gitignored by default).
 - **`pip` and `venv` in `catalog/`:** Add real `pip` / `venv` support so `python-ml` can install Python packages inside the box out of the box.
-- **Winget listing:** The `1.0.0` package is submitted and waiting for review. Later: generate and validate the manifests in the release workflow for each tag. [Winget submission](https://github.com/microsoft/winget-pkgs/pull/501105)
+- **WinGet listing:** The `1.0.2` package is submitted and waiting for review. Later: generate and validate the manifests in the release workflow for each tag. [WinGet submission](https://github.com/microsoft/winget-pkgs/pull/501105)
 - **Richer LM Studio model facts:** Read `capabilities.vision` and `loaded_instances` from LM Studio's API.
 
 ---
 
-## Longer-Term & Post-`1.0.0` Ideas
+## Longer-Term Ideas
 
-- **New & custom harnesses (post-`1.0.0`):** New built-in harnesses and user-registered custom harness manifests, built on the stable `1.x` runtime.
+- **New & custom harnesses:** New built-in harnesses and user-registered custom harness manifests, built on the stable `1.x` runtime.
 - **Host OS credential store:** Read engine/cloud keys from the OS credential manager instead of host environment variables.
 - **Direct-download tools in `catalog/`:** Support verified direct-download binaries with SHA-256 checks for tools Debian lacks or ships too old.
 - **Box hardening option:** Read-only root filesystem on the box container with `tmpfs` for scratch space.

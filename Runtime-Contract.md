@@ -28,7 +28,7 @@ ezbx version --json
 ```json
 {
   "ok": true,
-  "version": "1.0.0",
+  "version": "1.0.2",
   "contractVersion": 1,
   "features": ["board-route", "error-codes-v2", "events-jsonl", "gateway-events-jsonl", "gateway-queue", "lifecycle-v1", "net-four-modes", "readonly-masks", "status-v1"],
   "platform": "windows/amd64"
@@ -115,7 +115,7 @@ Contract version 1 holds for every `1.x` release.
 - **Callers** ignore fields, event types and features they don't know, and check `features` rather than version numbers.
 - **Breaking changes** need contract version 2, which only comes with `ezbx` `2.0.0`. Anything to be removed is marked deprecated first and keeps working for the rest of `1.x`.
 
-Full rules: [section 5 of the runtime contract](https://github.com/OranjSvensk/ezbx/blob/v1.0.0/docs/runtime-contract.md#5-stability-in-1x).
+Full rules: [section 5 of the runtime contract](https://github.com/OranjSvensk/ezbx/blob/v1.0.2/docs/runtime-contract.md#5-stability-in-1x).
 
 ---
 
@@ -140,4 +140,4 @@ Full rules: [section 5 of the runtime contract](https://github.com/OranjSvensk/e
 - Rebuild and recreate boxes started with an older gateway. With `[gateway] log = false`, the stream reports that gateway events are disabled. Recreate the box after changing the logging setting.
 - Events omit prompts, replies, keys, model IDs, arbitrary request paths, and query strings.
 
-See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v1.0.0/docs/runtime-contract.md#gateway-activity).
+See the [event schemas and retention rules](https://github.com/OranjSvensk/ezbx/blob/v1.0.2/docs/runtime-contract.md#gateway-activity).
